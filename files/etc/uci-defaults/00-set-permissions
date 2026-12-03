@@ -1,0 +1,14 @@
+chown -hR 1000:1000 /home/axium
+chmod 755 /home/axium/
+chown -R 1000:1000 /usr/axium
+chmod 777 /home/axium/projects
+chmod u+s /sbin/logread /bin/dmesg
+ 
+/sbin/uci batch <<- EOI
+	set system.@system[0].ttylogin="1"
+	set dropbear.@dropbear[0].RootPasswordAuth="off"
+	commit system
+	commit dropbear
+EOI
+
+exit 0

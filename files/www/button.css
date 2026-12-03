@@ -1,0 +1,274 @@
+@charset "utf-8";
+/* CSS Document */
+
+.clear { /* generic container (i.e. div) for floating buttons */
+	overflow: hidden;
+	width: 100%;
+}
+
+/* button1on is the active state of a button and class name */
+a.button1on {
+	background: transparent url('/images/active_1.png') no-repeat scroll center; /* image of the active state button */
+}
+
+a.button1off {
+	background: transparent url('/images/normal_1.png') no-repeat scroll center;/* image of the inactive state button */
+}
+
+a.button1on, a.button1off {
+	display: block;
+	float: left;
+	font: normal 20px;
+	height: 55px;
+	width: 172px;
+	text-decoration: none;
+	text-align:center;
+}
+
+a.button1on span {
+	color: #e8e8f8;
+}
+
+a.button1off span {
+	color: #C0C0C0;
+}
+
+a.button1on span, a.button1off span {
+	font-size:20px;
+	text-decoration: none;
+	position:relative;
+	top:0px;
+	line-height:55px;
+	white-space:nowrap;
+	overflow-x:hidden;
+	display:block;		/* make the span respect the size constraints of its container */
+}
+
+a.button1on:active, a.button1off:active {
+	background: #202080 url('/images/active_1.png') no-repeat scroll center;
+	outline: none; /* hide dotted outline in Firefox */
+}
+
+/* button led 1 */
+a.buttonled1off {
+	background: transparent url('/images/normal_led_1.png') no-repeat scroll center;
+}
+
+a.buttonled1on {
+	background: transparent url('/images/active_led_1.png') no-repeat scroll center;
+}
+
+a.buttonled1off, a.buttonled1on {
+	display: block;
+	float: left;
+	font: normal 20px;
+	height: 55px;
+	width: 160px;
+	text-decoration: none;
+	text-align:center;
+}
+a.buttonled1off span {
+	color: #C0C0C0;
+}
+
+a.buttonled1on span {
+	color: #e8e8f8;
+}
+
+a.buttonled1off span, a.buttonled1on span {
+	font-size:20px;
+	text-decoration: none;
+	position:relative;
+	top:0px;
+	line-height:55px;
+	white-space:nowrap;
+	overflow-x:hidden;
+	display:block;
+}
+
+a.buttonled1off:active {
+	background: #202080 url('/images/pressed_led_1.png') no-repeat scroll center;
+	outline: none;
+}
+
+a.buttonled1on:active {
+	background: #202080 url('/images/active_led_1.png') no-repeat scroll center;
+	outline: none;
+}
+
+/* button 2 */
+a.button2off {
+	background: transparent url('/images/normal_2.png') no-repeat scroll center;
+}
+
+a.button2on {
+	background: transparent url('/images/active_2.png') no-repeat scroll center;
+}
+
+a.button2off, a.button2on {
+	display: block;
+	float: left;
+	font: normal 20px;
+	height: 55px;
+	width: 134px;
+	text-decoration: none;
+	text-align:center;
+}
+
+a.button2off span {
+	color: #C0C0C0;
+}
+
+a.button2on span {
+	color: #e8e8f8;
+}
+
+a.button2off span, a.button2on span {
+	font-size:20px;
+	text-decoration: none;
+	position:relative;
+	top:0px;
+	line-height:55px;
+	white-space:nowrap;
+	overflow-x:hidden;
+	display:block;
+}
+
+a.button2off:active, a.button2on:active {
+	background: #202080 url('/images/active_2.png') no-repeat scroll center;
+	outline: none;
+}
+
+/* button led 2 */
+a.buttonled2off {
+	background: transparent url('/images/normal_led_2.png') no-repeat scroll center;
+}
+
+a.buttonled2on {
+	background: transparent url('/images/active_led_2.png') no-repeat scroll center;
+}
+
+a.buttonled2off, a.buttonled2on {
+	display: block;
+	float: left;
+	font: normal 20px;
+	height: 55px;
+	width: 134px;
+	text-decoration: none;
+	text-align:center;
+}
+
+a.buttonled2off span {
+	color: #C0C0C0;
+}
+
+a.buttonled2on span {
+	color: #e8e8f8;
+}
+
+a.buttonled2off span, a.buttonled2on span {
+	font-size:20px;
+	text-decoration: none;
+	position:relative;
+	top:0px;
+	line-height:55px;
+	white-space:nowrap;
+	overflow-x:hidden;
+	display:block;
+}
+
+a.buttonled2off:active {
+	background: #202080 url('/images/pressed_led_2.png') no-repeat scroll center;
+	outline: none;
+}
+
+a.buttonled2on:active {
+	background: #202080 url('/images/active_led_2.png') no-repeat scroll center;
+	outline: none;
+}
+
+/* button 3 */
+a.button3off {
+	background: transparent url('/images/normal_3.png') no-repeat scroll center;
+}
+
+a.button3on {
+	background: transparent url('/images/active_3.png') no-repeat scroll center;
+}
+
+a.button3off, a.button3on {
+	display: block;
+	float: left;
+	font: normal 20px;
+	height: 55px;
+	width: 86px;
+	text-decoration: none;
+	text-align:center;
+}
+
+a.button3off span {
+	color: #C0C0C0;
+}
+
+a.button3on span {
+	color: #e8e8f8;
+}
+
+a.button3off span, a.button3on span {
+	font-size:20px;
+	text-decoration: none;
+	position:relative;
+	top:0px;
+	line-height:55px;
+	white-space:nowrap;
+	overflow-x:hidden;
+	display:block;
+}
+
+a.button3off:active, a.button3on:active {
+	background: #202080 url('/images/active_3.png') no-repeat scroll center;
+	outline: none;
+}
+
+/* button 4 */
+a.button4off {
+	background: transparent url('/images/normal_4.png') no-repeat scroll center;
+}
+
+a.button4on {
+	background: transparent url('/images/active_4.png') no-repeat scroll center;
+}
+
+a.button4off, a.button4on {
+	display: block;
+	float: left;
+	font: normal 20px;
+	height: 55px;
+	width: 55px;
+	text-decoration: none;
+	text-align:center;
+}
+
+a.button4off span {
+	color: #C0C0C0;
+}
+
+a.button4on span {
+	color: #e8e8f8;
+}
+
+a.button4off span, a.button4on span {
+	font-size:20px;
+	text-decoration: none;
+	position:relative;
+	top:0px;
+	line-height:55px;
+	white-space:nowrap;
+	overflow-x:hidden;
+	display:block;
+}
+
+a.button4off:active, a.button4on:active {
+	background: #202080 url('/images/active_4.png') no-repeat scroll center;
+	outline: none;
+}

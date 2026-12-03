@@ -1,0 +1,96 @@
+# lo interface
+config interface 'loopback'
+	option device 'lo'
+	option proto 'static'
+	option ipaddr '127.0.0.1'
+	option netmask '255.0.0.0'
+
+# eth0 base interface
+config interface 'lan'
+	option device 'eth0'
+	option disabled '0'
+	option proto 'none'
+	option ipv6 '0'
+	option auto '1'
+
+# eth0.2288 interface in master mode
+config interface 'public_vlan'
+	option device 'eth0.2288'
+	option disabled '0'
+	option auto '1'
+	option proto 'none'
+config interface 'public_vlan4'
+	option device '@public_vlan'
+	option proto 'dhcp'
+	option metric '100'
+config interface 'public_vlan6'
+	option device '@public_vlan'
+	option proto 'dhcpv6'
+	option dns '1.1.1.1 2606:4700:4700::1111'
+ 	option dns_options_localdomain_lookup '1'
+	option reqprefix 'no'
+	option metric '100'
+config interface 'public_vlan_autoip'
+	option device '@public_vlan'
+	option proto 'autoip'
+	option metric '300'
+
+# eth0.2290 interface in slave mode
+config interface 'public_vlan_slave'
+	option device 'eth0.2290'
+	option disabled '1'
+	option proto 'none'
+	option metric '300'
+	option auto '1'
+
+# eth0.2290 interface in access point mode
+config interface 'public_vlan_ap'
+	option device 'eth0.2290'
+	option proto 'static'
+	option metric '300'
+	option auto '1'
+	option ipaddr '192.168.29.3'
+	option netmask '255.255.255.0'
+	option disabled '1'
+
+# eth0.2289 interface
+config interface 'private_vlan'
+	option device 'eth0.2289'
+	option proto 'static'
+	option ipaddr '10.255.255.241'
+	option netmask '255.255.255.240'
+	option metric '500'
+	option ipv6 '0'
+
+# wireless interface in master mode
+config interface 'wlan'
+	option device 'wlan0'
+	option disabled '0'
+	option proto 'dhcp'
+	option metric '200'
+config interface 'wlan6'
+	option device '@wlan'
+	option proto 'dhcpv6'
+	option metric '200'
+	option dns '1.1.1.1 2606:4700:4700::1111'
+ 	option dns_options_localdomain_lookup '1'
+config interface 'wlan_autoip'
+	option device '@wlan'
+	option proto 'autoip'
+        
+# wireless interface in access point mode
+config interface 'wlan_ap'
+	option device 'wlan0'
+	option disabled '1'
+	option proto 'static'
+	option metric '50'
+	#amplifier will have the .1 address
+	option ipaddr '192.168.29.2'
+	option netmask '255.255.255.0'
+
+# set default route when using access point mode
+config route
+	option interface 'wlan_ap'
+	option target    '0.0.0.0/0'
+	option gateway   '192.168.29.2'
+	option metric    '50'

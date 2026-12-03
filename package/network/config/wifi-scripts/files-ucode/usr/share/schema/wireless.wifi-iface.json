@@ -1014,6 +1014,12 @@
 		"ssid:string": {
 			"type": "string"
 		},
+		"ssid2": {
+			"type": "string"
+		},
+		"ssid2:string": {
+			"type": "string"
+		},
 		"start_disabled": {
 			"type": "number"
 		},

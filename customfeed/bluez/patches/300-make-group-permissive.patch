@@ -1,0 +1,348 @@
+Index: bluez-5.83/mesh/util.c
+===================================================================
+--- bluez-5.83.orig/mesh/util.c
++++ bluez-5.83/mesh/util.c
+@@ -95,6 +95,7 @@ size_t hex2str(uint8_t *in, size_t in_le
+ int create_dir(const char *dir_name)
+ {
+ 	struct stat st;
++	struct group *grp;
+ 	char dir[PATH_MAX + 1], *prev, *next;
+ 	int err;
+ 
+@@ -106,6 +107,7 @@ int create_dir(const char *dir_name)
+ 	strcat(dir, "/");
+ 
+ 	prev = strchr(dir_name, '/');
++	grp = getgrnam("bluetooth");
+ 
+ 	while (prev) {
+ 		next = strchr(prev + 1, '/');
+@@ -120,12 +122,16 @@ int create_dir(const char *dir_name)
+ 		strncat(dir, prev + 1, next - prev);
+ 		if (mkdir(dir, 0755) != 0 && errno != EEXIST)
+ 			l_error("Failed to create dir(%d): %s", errno, dir);
++		else
++			chown(dir, 0, grp ? grp->gr_gid : 0);
+ 
+ 		prev = next;
+ 	}
+ 
+ 	if (mkdir(dir_name, 0755) != 0 && errno != EEXIST)
+ 		l_error("Failed to create dir(%d): %s", errno, dir_name);
++	else
++		chown(dir_name, 0, grp ? grp->gr_gid : 0);
+ 
+ 	return 0;
+ }
+Index: bluez-5.83/src/adapter.c
+===================================================================
+--- bluez-5.83.orig/src/adapter.c
++++ bluez-5.83/src/adapter.c
+@@ -598,7 +598,7 @@ static void store_adapter_info(struct bt
+ 
+ 	create_filename(filename, PATH_MAX, "/%s/settings",
+ 					btd_adapter_get_storage_dir(adapter));
+-	create_file(filename, 0600);
++	create_file(filename, 0660);
+ 
+ 	str = g_key_file_to_data(key_file, &length, NULL);
+ 	if (!g_file_set_contents(filename, str, length, &gerr)) {
+@@ -4263,7 +4263,7 @@ static int generate_and_write_irk(uint8_
+ 
+ 	g_key_file_set_string(key_file, "General", "IdentityResolvingKey",
+ 								str_irk_out);
+-	create_file(filename, S_IRUSR | S_IWUSR);
++	create_file(filename, 0660);
+ 	str = g_key_file_to_data(key_file, &length, NULL);
+ 	if (!g_file_set_contents(filename, str, length, &gerr)) {
+ 		error("Unable set contents for %s: (%s)", filename,
+@@ -6047,7 +6047,7 @@ static void convert_names_entry(char *ke
+ 		return;
+ 
+ 	create_filename(filename, PATH_MAX, "/%s/cache/%s", address, str);
+-	create_file(filename, 0600);
++	create_file(filename, 0660);
+ 
+ 	key_file = g_key_file_new();
+ 	if (!g_key_file_load_from_file(key_file, filename, 0, &gerr)) {
+@@ -6295,7 +6295,7 @@ static void convert_entry(char *key, cha
+ 
+ 	data = g_key_file_to_data(key_file, &length, NULL);
+ 	if (length > 0) {
+-		create_file(filename, 0600);
++		create_file(filename, 0660);
+ 		if (!g_file_set_contents(filename, data, length, &gerr)) {
+ 			error("Unable set contents for %s: (%s)", filename,
+ 								gerr->message);
+@@ -6400,7 +6400,7 @@ static void store_sdp_record(char *local
+ 
+ 	data = g_key_file_to_data(key_file, &length, NULL);
+ 	if (length > 0) {
+-		create_file(filename, 0600);
++		create_file(filename, 0660);
+ 		if (!g_file_set_contents(filename, data, length, &gerr)) {
+ 			error("Unable set contents for %s: (%s)", filename,
+ 								gerr->message);
+@@ -6483,7 +6483,7 @@ static void convert_sdp_entry(char *key,
+ 
+ 	data = g_key_file_to_data(key_file, &length, NULL);
+ 	if (length > 0) {
+-		create_file(filename, 0600);
++		create_file(filename, 0660);
+ 		if (!g_file_set_contents(filename, data, length, &gerr)) {
+ 			error("Unable set contents for %s: (%s)", filename,
+ 								gerr->message);
+@@ -6557,7 +6557,7 @@ static void convert_primaries_entry(char
+ 	if (length == 0)
+ 		goto end;
+ 
+-	create_file(filename, 0600);
++	create_file(filename, 0660);
+ 	if (!g_file_set_contents(filename, data, length, &gerr)) {
+ 		error("Unable set contents for %s: (%s)", filename,
+ 								gerr->message);
+@@ -6582,7 +6582,7 @@ static void convert_primaries_entry(char
+ 
+ 	data = g_key_file_to_data(key_file, &length, NULL);
+ 	if (length > 0) {
+-		create_file(filename, 0600);
++		create_file(filename, 0660);
+ 		if (!g_file_set_contents(filename, data, length, &gerr)) {
+ 			error("Unable set contents for %s: (%s)", filename,
+ 								gerr->message);
+@@ -6640,7 +6640,7 @@ static void convert_ccc_entry(char *key,
+ 
+ 	data = g_key_file_to_data(key_file, &length, NULL);
+ 	if (length > 0) {
+-		create_file(filename, 0600);
++		create_file(filename, 0660);
+ 		if (!g_file_set_contents(filename, data, length, &gerr)) {
+ 			error("Unable set contents for %s: (%s)", filename,
+ 								gerr->message);
+@@ -6696,7 +6696,7 @@ static void convert_gatt_entry(char *key
+ 
+ 	data = g_key_file_to_data(key_file, &length, NULL);
+ 	if (length > 0) {
+-		create_file(filename, 0600);
++		create_file(filename, 0660);
+ 		if (!g_file_set_contents(filename, data, length, &gerr)) {
+ 			error("Unable set contents for %s: (%s)", filename,
+ 								gerr->message);
+@@ -6750,7 +6750,7 @@ static void convert_proximity_entry(char
+ 
+ 	data = g_key_file_to_data(key_file, &length, NULL);
+ 	if (length > 0) {
+-		create_file(filename, 0600);
++		create_file(filename, 0660);
+ 		if (!g_file_set_contents(filename, data, length, &gerr)) {
+ 			error("Unable set contents for %s: (%s)", filename,
+ 								gerr->message);
+@@ -6853,7 +6853,7 @@ static void convert_config(struct btd_ad
+ 	if (read_local_name(&adapter->bdaddr, str) == 0)
+ 		g_key_file_set_string(key_file, "General", "Alias", str);
+ 
+-	create_file(filename, 0600);
++	create_file(filename, 0660);
+ 
+ 	data = g_key_file_to_data(key_file, &length, NULL);
+ 	if (!g_file_set_contents(filename, data, length, &gerr)) {
+@@ -8689,7 +8689,7 @@ static void store_link_key(struct btd_ad
+ 
+ 	create_filename(filename, PATH_MAX, "/%s/%s/info",
+ 			btd_adapter_get_storage_dir(adapter), device_addr);
+-	create_file(filename, 0600);
++	create_file(filename, 0660);
+ 
+ 	key_file = g_key_file_new();
+ 	if (!g_key_file_load_from_file(key_file, filename, 0, &gerr)) {
+@@ -8803,7 +8803,7 @@ static void store_ltk_group(struct btd_a
+ 	g_key_file_set_integer(key_file, group, "EDiv", ediv);
+ 	g_key_file_set_uint64(key_file, group, "Rand", rand);
+ 
+-	create_file(filename, 0600);
++	create_file(filename, 0660);
+ 
+ 	str = g_key_file_to_data(key_file, &length, NULL);
+ 	if (!g_file_set_contents(filename, str, length, &gerr)) {
+@@ -8954,7 +8954,7 @@ static void store_irk(struct btd_adapter
+ 
+ 	create_filename(filename, PATH_MAX, "/%s/%s/info",
+ 			btd_adapter_get_storage_dir(adapter), device_addr);
+-	create_file(filename, 0600);
++	create_file(filename, 0660);
+ 
+ 	key_file = g_key_file_new();
+ 	if (!g_key_file_load_from_file(key_file, filename, 0, &gerr)) {
+@@ -9069,7 +9069,7 @@ void btd_adapter_store_conn_param(struct
+ 	g_key_file_set_integer(key_file, "ConnectionParameters",
+ 						"Timeout", timeout);
+ 
+-	create_file(filename, 0600);
++	create_file(filename, 0660);
+ 
+ 	store_data = g_key_file_to_data(key_file, &length, NULL);
+ 	if (!g_file_set_contents(filename, store_data, length, &gerr)) {
+Index: bluez-5.83/src/device.c
+===================================================================
+--- bluez-5.83.orig/src/device.c
++++ bluez-5.83/src/device.c
+@@ -532,7 +532,7 @@ static gboolean store_device_info_cb(gpo
+ 	create_filename(filename, PATH_MAX, "/%s/%s/info",
+ 				btd_adapter_get_storage_dir(device->adapter),
+ 				device_addr);
+-	create_file(filename, 0600);
++	create_file(filename, 0660);
+ 
+ 	key_file = g_key_file_new();
+ 	if (!g_key_file_load_from_file(key_file, filename, 0, &gerr)) {
+@@ -689,7 +689,7 @@ void device_store_cached_name(struct btd
+ 	ba2str(&dev->bdaddr, d_addr);
+ 	create_filename(filename, PATH_MAX, "/%s/cache/%s",
+ 			btd_adapter_get_storage_dir(dev->adapter), d_addr);
+-	create_file(filename, 0600);
++	create_file(filename, 0660);
+ 
+ 	key_file = g_key_file_new();
+ 	if (!g_key_file_load_from_file(key_file, filename, 0, &gerr)) {
+@@ -738,7 +738,7 @@ static void device_store_cached_name_res
+ 	ba2str(&dev->bdaddr, d_addr);
+ 	create_filename(filename, PATH_MAX, "/%s/cache/%s",
+ 			btd_adapter_get_storage_dir(dev->adapter), d_addr);
+-	create_file(filename, 0600);
++	create_file(filename, 0660);
+ 
+ 	key_file = g_key_file_new();
+ 	if (!g_key_file_load_from_file(key_file, filename, 0, &gerr)) {
+@@ -2927,7 +2927,7 @@ static void store_services(struct btd_de
+ 
+ 	data = g_key_file_to_data(key_file, &length, NULL);
+ 	if (length > 0) {
+-		create_file(filename, 0600);
++		create_file(filename, 0660);
+ 		if (!g_file_set_contents(filename, data, length, &gerr)) {
+ 			error("Unable set contents for %s: (%s)", filename,
+ 								gerr->message);
+@@ -2959,7 +2959,7 @@ static void store_gatt_db(struct btd_dev
+ 	create_filename(filename, PATH_MAX, "/%s/cache/%s",
+ 				btd_adapter_get_storage_dir(device->adapter),
+ 				dst_addr);
+-	create_file(filename, 0600);
++	create_file(filename, 0660);
+ 
+ 	btd_settings_gatt_db_store(device->db, filename);
+ }
+@@ -5205,7 +5205,7 @@ static void device_remove_stored(struct
+ 
+ 	data = g_key_file_to_data(key_file, &length, NULL);
+ 	if (length > 0) {
+-		create_file(filename, 0600);
++		create_file(filename, 0660);
+ 		if (!g_file_set_contents(filename, data, length, &gerr)) {
+ 			error("Unable set contents for %s: (%s)", filename,
+ 								gerr->message);
+@@ -5613,7 +5613,7 @@ static void update_bredr_services(struct
+ 	ba2str(&device->bdaddr, dstaddr);
+ 
+ 	create_filename(sdp_file, PATH_MAX, "/%s/cache/%s", srcaddr, dstaddr);
+-	create_file(sdp_file, 0600);
++	create_file(sdp_file, 0660);
+ 
+ 	sdp_key_file = g_key_file_new();
+ 	if (!g_key_file_load_from_file(sdp_key_file, sdp_file, 0, &gerr)) {
+@@ -5626,7 +5626,7 @@ static void update_bredr_services(struct
+ 
+ 	create_filename(att_file, PATH_MAX, "/%s/%s/attributes", srcaddr,
+ 							dstaddr);
+-	create_file(att_file, 0600);
++	create_file(att_file, 0660);
+ 
+ 	att_key_file = g_key_file_new();
+ 	if (!g_key_file_load_from_file(att_key_file, att_file, 0, &gerr)) {
+@@ -6693,7 +6693,7 @@ void device_store_svc_chng_ccc(struct bt
+ 									value);
+ 	}
+ 
+-	create_file(filename, 0600);
++	create_file(filename, 0660);
+ 
+ 	str = g_key_file_to_data(key_file, &length, NULL);
+ 	if (!g_file_set_contents(filename, str, length, &gerr)) {
+Index: bluez-5.83/src/textfile.c
+===================================================================
+--- bluez-5.83.orig/src/textfile.c
++++ bluez-5.83/src/textfile.c
+@@ -26,6 +26,7 @@
+ #include <sys/stat.h>
+ #include <sys/mman.h>
+ #include <sys/param.h>
++#include <grp.h>
+ 
+ #include "textfile.h"
+ 
+@@ -65,7 +66,7 @@ int create_filename(char *str, size_t si
+ 	return snprintf(str, size, "%*s%s", prefix_len, prefix, suffix);
+ }
+ 
+-static int create_dirs(const char *filename, const mode_t mode)
++static int create_dirs(const char *filename, const mode_t mode, struct group *grp)
+ {
+ 	struct stat st;
+ 	char dir[PATH_MAX + 1], *prev, *next;
+@@ -92,6 +93,7 @@ static int create_dirs(const char *filen
+ 
+ 		strncat(dir, prev + 1, next - prev);
+ 		mkdir(dir, mode);
++		chown(dir, 0, grp ? grp->gr_gid : 0);
+ 
+ 		prev = next;
+ 	}
+@@ -102,13 +104,16 @@ static int create_dirs(const char *filen
+ int create_file(const char *filename, const mode_t mode)
+ {
+ 	int fd;
++	struct group *grp;
++	grp = getgrnam("bluetooth");
+ 
+-	create_dirs(filename, 0700);
++	create_dirs(filename, 0770, grp);
+ 
+-	fd = open(filename, O_RDWR | O_CREAT, mode);
++	fd = open(filename, O_RDWR | O_CREAT | O_EXCL, mode);
+ 	if (fd < 0)
+ 		return fd;
+ 
++	chown(filename, 0, grp ? grp->gr_gid : 0);
+ 	close(fd);
+ 
+ 	return 0;
+Index: bluez-5.83/src/main.c
+===================================================================
+--- bluez-5.83.orig/src/main.c
++++ bluez-5.83/src/main.c
+@@ -28,6 +28,7 @@
+ #include <sys/stat.h>
+ 
+ #include <glib.h>
++#include <grp.h>
+ 
+ #include <dbus/dbus.h>
+ 
+@@ -1438,6 +1439,7 @@ int main(int argc, char *argv[])
+ 	uint16_t sdp_mtu = 0;
+ 	uint32_t sdp_flags = 0;
+ 	int gdbus_flags = 0;
++	struct group *grp = getgrnam("bluetooth");
+ 
+ 	init_defaults();
+ 
+@@ -1460,7 +1462,8 @@ int main(int argc, char *argv[])
+ 		exit(0);
+ 	}
+ 
+-	umask(0077);
++	umask(0007);
++	setegid(grp ? grp->gr_gid : 120);
+ 
+ 	btd_backtrace_init();
+ 

@@ -1,0 +1,149 @@
+#!/bin/sh /etc/rc.common
+# Copyright (C) 2006 OpenWrt.org
+START=61
+
+USE_PROCD=1
+PROG=avahi-daemon
+
+CONFIGFILE="/etc/avahi/avahi-daemon.conf"
+CONFIGFILE_TMP="/var/etc/avahi-daemon.conf"
+
+xappend() {
+	local value="${1#--}"
+	local opt="${value%%=*}"
+	echo "$value" >>$CONFIGFILE_TMP
+}
+
+append_parm() {
+	local section="$1"
+	local option="$2"
+	local switch="$3"
+	local default="$4"
+	local _loctmp
+	config_get _loctmp "$section" "$option" "$default"
+	[ -z "$_loctmp" ] && return 0
+	xappend "$switch=$_loctmp"
+}
+
+# . /lib/functions/network.sh
+#
+# append_interface() {
+# 	network_get_device ifname "$1" || ifname="$1"
+# 	xappend "--allow-interfaces=$ifname"
+# }
+#
+# append_notinterface() {
+# 	network_get_device ifname "$1" || ifname="$1"
+# 	xappend "--deny-interfaces=$ifname"
+# }
+
+generate_config()
+{
+	local instance="$1"
+	local instance_found=-1
+	[ -n "$instance" ] && instance_found=0
+	config_cb() {
+		local type="$1"
+		local name="$2"
+		if [ "$type" = "avahi" ]; then
+			if [ "$instance_found" -eq -1 ]; then
+				instance="$name"
+			elif [ "$instance_found" -eq 0 -a "$instance" = "$name" ]; then
+				instance_found=1
+			fi
+		fi
+	}
+	config_load avahi
+	local disabled
+	config_get_bool disabled "$instance" disabled 0
+	[ "$disabled" -gt 0 ] && return 0
+	
+	# before we can call xappend
+	umask u=rwx,g=rx,o=rx
+	mkdir -p $(dirname $CONFIGFILE_TMP)
+
+	echo "# auto-generated config file from /etc/config/avahi" > $CONFIGFILE_TMP
+
+	echo "[server]" >> $CONFIGFILE_TMP
+	append_parm "$instance" server_hostname "--host-name"
+	append_parm "$instance" server_domainname "--domain-name"
+	append_parm "$instance" server_browsedomains "--browse-domains"
+	append_parm "$instance" server_ipv4 "--use-ipv4"
+	append_parm "$instance" server_ipv6 "--use-ipv6"
+# 	config_list_foreach "$instance" "server_interface" append_interface
+# 	config_list_foreach "$instance" "server_notinterface" append_notinterface
+	append_parm "$instance" server_allow_interfaces "--allow-interfaces"
+	append_parm "$instance" server_deny_interfaces "--deny-interfaces"
+	append_parm "$instance" server_check_response_ttl "--check-response-ttl"
+	append_parm "$instance" server_use_iff_running "--use-iff-running"
+	append_parm "$instance" server_dbus "--enable-dbus"
+	append_parm "$instance" server_disallow_other_stacks "--disallow-other-stacks"
+	append_parm "$instance" server_p2p "--allow-point-to-point"
+	append_parm "$instance" server_max_cache_entries "--cache-entries-max"
+	append_parm "$instance" server_max_clients "--clients-max"
+	append_parm "$instance" server_max_objects_per_client "--objects-per-client-max"
+	append_parm "$instance" server_max_entries_per_entry_group "--entries-per-entry-group-max"
+	append_parm "$instance" server_rl_interval_usec "--ratelimit-interval-usec"
+	append_parm "$instance" server_rl_burst "--ratelimit-burst"
+	echo >> $CONFIGFILE_TMP
+
+	echo "[wide-area]" >> $CONFIGFILE_TMP
+	append_parm "$instance"_wide_area enabled "--enable-wide-area"
+	echo >> $CONFIGFILE_TMP
+
+	echo "[publish]" >> $CONFIGFILE_TMP
+	append_parm "$instance" publish_disabled "--disable-publishing"
+	append_parm "$instance" publish_no_user_services "--disable-user-service-publishing"
+	append_parm "$instance" publish_servicecookie "--add-service-cookie"
+	append_parm "$instance" publish_addresses "--publish-addresses"
+	append_parm "$instance" publish_hinfo "--publish-hinfo"
+	append_parm "$instance" publish_workstation "--publish-workstation"
+	append_parm "$instance" publish_domain "--publish-domain"
+	append_parm "$instance" publish_dns_servers "--publish-dns-servers"
+	append_parm "$instance" publish_resolvconf_dns_servers "--publish-resolv-conf-dns-servers"
+	append_parm "$instance" publish_aaaa_on_ipv4 "--publish-aaaa-on-ipv4"
+	append_parm "$instance" publish_a_on_ipv6 "--publish-a-on-ipv6"
+	echo >> $CONFIGFILE_TMP
+
+	echo "[reflector]" >> $CONFIGFILE_TMP
+	append_parm "$instance" reflector_enabled "--enable-reflector"
+	append_parm "$instance" reflector_ipv "--reflect-ipv"
+	append_parm "$instance" reflector_filters "--reflect-filters"
+	echo >> $CONFIGFILE_TMP
+
+	echo "[rlimits]" >> $CONFIGFILE_TMP
+	append_parm "$instance" rlimits_as "--rlimit-as"
+	append_parm "$instance" rlimits_core "--rlimit-core"
+	append_parm "$instance" rlimits_data "--rlimit-data"
+	append_parm "$instance" rlimits_fsize "--rlimit-fsize"
+	append_parm "$instance" rlimits_nofile "--rlimit-nofile"
+	append_parm "$instance" rlimits_stack "--rlimit-stack"
+	append_parm "$instance" rlimits_nproc "--rlimit-nproc"
+	echo >> $CONFIGFILE_TMP
+
+	# the avahi ini parser prepends all new entries, so values added by the legacy
+	# config file will NOT override those set by the auto-generated config.
+	[ -f "${CONFIGFILE}" ] && {
+		cat $CONFIGFILE >> $CONFIGFILE_TMP
+	}
+}
+
+start_service() {
+	generate_config "$1" || return 0
+	procd_open_instance
+	procd_append_param netdev eth0.2288 eth0.2290 wlan0
+	procd_set_param command "$PROG"
+	procd_append_param command -s --no-chroot -f "$CONFIGFILE_TMP"
+	procd_set_param respawn
+	procd_close_instance
+}
+
+reload_service() {
+	generate_config "$1" || return 0
+	procd_send_signal "$PROG"
+}
+
+service_triggers() {
+	procd_add_reload_trigger avahi system network
+	procd_add_raw_trigger "interface.*" 2000 /etc/init.d/avahi-daemon reload
+}

@@ -123,7 +123,7 @@ endif
 
 	$(CP) $(TARGET_DIR) $(TARGET_DIR_ORIG)
 
-	$(call prepare_rootfs,$(TARGET_DIR),$(TOPDIR)/files)
+	$(call prepare_rootfs,$(TARGET_DIR),$(TOPDIR)/files,$(TOPDIR)/files-$(subst DEVICE_,,$(patsubst "%",%,$(CONFIG_TARGET_PROFILE))))
 
 $(curdir)/index: FORCE
 	@echo Generating package index...

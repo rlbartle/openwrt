@@ -1,0 +1,65 @@
+#!/bin/sh /etc/rc.common
+# Copyright (C) 2006 OpenWrt.org
+START=82
+STOP=61
+USE_PROCD=1
+
+#extra_command "service_failed" "System event when respawn gives up"
+
+boot() {
+	# Wait up to 5 seconds for AXPAService to have established itself.
+	count=0
+	while [ ! -f /dev/shm/\$AXPA_SHARED_MEMORY__  ] && [ $count -lt 5 ]; do
+		count=$(( $count+1 ))
+		sleep 1;
+	done
+	rc_procd start_service
+}
+
+start_service() {
+	# Just in case of an unclean exit, remove any existing CIFS mounts
+	umount -a -t cifs; rm -rf /usr/axium/cifs/*
+	# If not already done so, mount the cifs-root temporary directory
+	if ! grep ^cifs-root /proc/mounts > /dev/null 2>&1; then
+		mount -t tmpfs -o size=4194304 cifs-root /usr/axium/cifs
+	fi
+	# Make sure the cryptodev is interface usable by non-root processes.
+	chmod 666 /dev/crypto
+	# Kill any lingering processes
+	(echo 1 > /sys/fs/cgroup/services/axpi/instance1/cgroup.kill) > /dev/null 2>&1
+	# Create tmp directory for art cache
+	mkdir /tmp/art 2>/dev/null && chown axium:axium /tmp/art
+	# Ensure leases file exists (dnsmasq may not be running)
+	touch /tmp/dhcp.leases
+	# Remove any lingering backup files from an interrupted firmware or project update
+	rm -rf /usr/axium/project_backup
+
+	procd_open_instance
+	if [ "x$@" != "x" -o -f /tmp/axium_debug ]; then
+		procd_set_param command /home/axium/projects/AXPI_debug
+	else
+		procd_set_param command /home/axium/projects/AXPI
+	fi
+	procd_set_param respawn 600 5 5
+	procd_set_param term_timeout 10
+# 	procd_set_param env XDG_RUNTIME_DIR=/var/run/pulse
+	procd_set_param env DBUS_SESSION_BUS_ADDRESS=unix:path=/var/run/dbus/system_bus_socket
+# 	procd_set_param pidfile /var/run/axpi.pid
+	procd_set_param user axium
+	procd_set_param group axium
+	procd_close_instance
+}
+
+stop_service() {
+	#Ideally would use $ start-stop-daemon -Kqp /var/run/axpi_failed.pid
+	#but unfortunately it does not kill child processes.
+	pkill -TERM -P $(cat /var/run/axpi_failed.pid 2>&1) > /dev/null 2>&1
+}
+
+service_failed() {
+	logger -t procd "axpi service failed - rebooting in 10 minutes.."
+	start-stop-daemon -Sbqmp /var/run/axpi_failed.pid -x /bin/sh -- -c 'sleep 600 && reboot'
+
+	# delete any settings or bogus update that may be causing it to crash..
+	rm -rf /home/axium/projects; cp -rlp /usr/axium/projects_default /home/axium/projects
+}

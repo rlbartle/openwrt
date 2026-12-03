@@ -1,0 +1,21 @@
+# Put your custom commands here that should be executed once
+# the system init finished. By default this file does nothing.
+
+## Manual network control..
+#service network stop
+sysctl -w net.ipv6.conf.eth0.disable_ipv6=1
+ifconfig lo up; ifconfig eth0 up; ifconfig wlan0 up
+
+ip link add link eth0 eth0.2288 type vlan id 2288
+ip link add link eth0 eth0.2289 type vlan id 2289
+ifconfig eth0.2288 up; ifconfig eth0.2289 up
+ip addr add 10.255.255.241/28 dev eth0.2289
+
+odhcp6c -d -s /lib/netifd/dhcpv6.script -t120 eth0.2288
+udhcpc -p /var/run/udhcpc-eth0.2288.pid -t 0 -i eth0.2288 -x hostname:AX255-OLD-AMM
+
+printf "search lan\nnameserver 192.168.10.152\nnameserver 1.1.1.1\nnameserver 2606:4700:4700::1111\n" | tee /etc/resolv.conf
+
+# ip link add link eth0 wlan0 type vlan id 2290; ifconfig wlan0 up
+
+exit 0

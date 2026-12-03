@@ -27,7 +27,7 @@ ubivol() {
 		echo "image=$image"
 		[ -n "$size" ] && echo "vol_size=${size}"
 	else
-		echo "vol_size=1MiB"
+		echo "vol_size=2176KiB"
 	fi
 	if [ "$autoresize" ]; then
 		echo "vol_flags=autoresize"
@@ -75,8 +75,14 @@ ubilayout() {
 		vol_id=$(( vol_id + 1 ))
 	done
 	if [ "$3" ]; then
-		ubivol $vol_id kernel "$3"
-		vol_id=$(( vol_id + 1 ))
+		# Kernel volume. Contains uImage and dtb
+		# Size for double the kernel image. Add 2-3MiB for headroom and dtb (end at 1MiB boundary).
+		size=$(stat -c %s "$3")
+		size=$((size * 2))
+		size_mod=$((size%1048576))
+		size=$((size+2097152+size_mod))
+		ubivol $vol_id kernel "$3" "" "$size"
+		vol_id=$(( $vol_id + 1 ))
 	fi
 
 	if [ "$2" ]; then

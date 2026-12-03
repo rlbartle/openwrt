@@ -1,0 +1,5 @@
+if [ "$ACTION" = ifup -a "$DEVICE" = eth0 -a $(ethtool eth0 | grep Duplex: | cut -f2 -d":") = Half ]; then
+	logger -t axium-netifd "Setting eth0 to full duplex without auto negotiation"
+	ethtool -s eth0 autoneg off duplex full
+	/etc/init.d/network restart
+fi

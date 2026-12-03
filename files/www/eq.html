@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width">
+		<title>Settings</title>
+		<link rel="stylesheet" type="text/css" href="button.css">
+		<link rel="stylesheet" type="text/css" href="style.css">
+		<script type="text/javascript" src="/flotr2.min.js"></script>
+		<script type="text/javascript" src="/jquery-1.7.2.min.js"></script>
+		<script type="text/javascript" src="/axium_devices.js"></script>
+		<script type="text/javascript" src="/axium_core.js"></script>
+		<script type="text/javascript" src="eq.js"></script>
+
+<!--[if lte IE 6]>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="ie.css">
+<![endif]-->
+
+<style type="text/css">
+input.fc_input {
+	text-align:right;
+	width:3em;
+	margin: 0 0 6px 0;
+}
+input.gain_input {
+	text-align:right;
+	width:2em;
+	margin: 0 0 6px 0;
+}
+input.q_input {
+	text-align:right;
+	width:3em;
+	margin: 0 0 6px 0;
+}
+.fc_vert_slider_wrapper {
+	height:150px;
+	width:30px;
+	text-align:center;
+	position:relative;
+	margin-left:auto;
+	margin-right:auto;
+	margin-top:0;
+	margin-bottom:0;
+	padding-top:5px;
+}
+.fc_vert_slider_wrapper input {
+	width:150px;
+	height:30px;
+	transform-origin: 75px 75px;
+	transform: rotate(-90deg);
+	padding-right:2px;
+}
+.short_vert_slider_wrapper {
+	height:80px;
+	width:30px;
+	text-align:center;
+	position:relative;
+	margin-left:auto;
+	margin-right:auto;
+	margin-top:0;
+	margin-bottom:0;
+	padding-top:5px;
+}
+.short_vert_slider_wrapper input {
+	width:80px;
+	height:30px;
+	transform-origin: 40px 40px;
+	transform: rotate(-90deg);
+	padding-right:2px;
+}
+input[type=range].gain {
+	background: linear-gradient(to right,
+		transparent,
+		transparent 50%,
+		#608080 50%,
+		#608080 51%,
+		transparent 51%,
+		transparent 100%);
+}
+input[type=checkbox] {
+	vertical-align:middle;
+}
+button {
+	background-color:#404060;
+	color:#a0a0b0;
+	border: 1px solid gray;
+	padding: 1px 3px;
+	margin:1px;
+	width:100%;
+	font-size:small;
+}
+button:hover {
+	background-color: #606080;
+}
+button.active {
+	background-color:#606080;
+	color:#ffffff;
+}
+</style>
+
+	</head>
+
+	<body>
+		<div id="wrapper">
+			<div style="width:inherit;" id="content">
+				<h1>EQ settings for <span id="zone_name"></span></h1>
+				<div id="channel">
+					<p>
+						<label for='channel'>Channel:&nbsp;</label>
+						<select id='channel' title='Channel selection.' onchange='channel_change()'>
+							<option value='0' selected>Both channels</option>
+							<option value='1'>Left channel</option>
+							<option value='2'>Right channel</option>
+						</select>
+					</p>
+				</div>
+				<div id="graph" style="width:800px;height:300px;margin-bottom:15px;"></div>
+				<table style="width:800px;text-align:center;border:1px solid gray;">
+					<tr>
+						<td style="width:7em;">
+							<input type="checkbox" id="bypass" title="Bypass EQ" onclick="bypass_click()" />&nbsp;Bypass</td>
+						<td id="header_band_0" style="background-color:#F06060;color:black;">
+							<input type="checkbox" id="enable_band_0" title="Enable band 1" onclick="band_enable_click(0)" />&nbsp;1</td>
+						<td id="header_band_1" style="background-color:orange;color:black;">
+							<input type="checkbox" id="enable_band_1" title="Enable band 2" onclick="band_enable_click(1)" />&nbsp;2</td>
+						<td id="header_band_2" style="background-color:gold;color:black;">
+							<input type="checkbox" id="enable_band_2" title="Enable band 3" onclick="band_enable_click(2)" />&nbsp;3</td>
+						<td id="header_band_3" style="background-color:#00E080;color:black;">
+							<input type="checkbox" id="enable_band_3" title="Enable band 4" onclick="band_enable_click(3)" />&nbsp;4</td>
+						<td id="header_band_4" style="background-color:#00C0C0;color:black;">
+							<input type="checkbox" id="enable_band_4" title="Enable band 5" onclick="band_enable_click(4)" />&nbsp;5</td>
+						<td id="header_band_5" style="background-color:#00A0F0;color:black;">
+							<input type="checkbox" id="enable_band_5" title="Enable band 6" onclick="band_enable_click(5)" />&nbsp;6</td>
+						<td id="header_band_6" style="background-color:#C060F0;color:black;">
+							<input type="checkbox" id="enable_band_6" title="Enable band 7" onclick="band_enable_click(6)" />&nbsp;7</td>
+						<td id="header_band_7" style="background-color:#FF1493;color:black;">
+							<input type="checkbox" id="enable_band_7" title="Enable band 8" onclick="band_enable_click(7)" />&nbsp;8</td>
+						<td id="header_band_8" style="background-color:#FFA07A;color:black;">
+							<input type="checkbox" id="enable_band_8" title="Enable band 9" onclick="band_enable_click(8)" />&nbsp;9</td>
+						<td id="header_band_9" style="background-color:#D2691E;color:black;">
+							<input type="checkbox" id="enable_band_9" title="Enable band 10" onclick="band_enable_click(9)" />&nbsp;10</td>
+					</tr>
+					<tr>
+						<td>Frequency<br>(Hz)</td>
+						<td id="cell_sliderFc_0">
+							<div class="fc_vert_slider_wrapper">
+								<input type="range" min="30" max="450" name="sliderFc_0" id="sliderFc_0" title="Fc" oninput='change_fc_slider(0)' />
+							</div>
+						</td>
+						<td id="cell_sliderFc_1">
+							<div class="fc_vert_slider_wrapper">
+								<input type="range" min="30" max="450" name="sliderFc_1" id="sliderFc_1" title="Fc" oninput='change_fc_slider(1)' />
+							</div>
+						</td>
+						<td id="cell_sliderFc_2">
+							<div class="fc_vert_slider_wrapper">
+								<input type="range" min="30" max="450" name="sliderFc_2" id="sliderFc_2" title="Fc" oninput='change_fc_slider(2)' />
+							</div>
+						</td>
+						<td id="cell_sliderFc_3">
+							<div class="fc_vert_slider_wrapper">
+								<input type="range" min="30" max="450" name="sliderFc_3" id="sliderFc_3" title="Fc" oninput='change_fc_slider(3)' />
+							</div>
+						</td>
+						<td id="cell_sliderFc_4">
+							<div class="fc_vert_slider_wrapper">
+								<input type="range" min="30" max="450" name="sliderFc_4" id="sliderFc_4" title="Fc" oninput='change_fc_slider(4)' />
+							</div>
+						</td>
+						<td id="cell_sliderFc_5">
+							<div class="fc_vert_slider_wrapper">
+								<input type="range" min="30" max="450" name="sliderFc_5" id="sliderFc_5" title="Fc" oninput='change_fc_slider(5)' />
+							</div>
+						</td>
+						<td id="cell_sliderFc_6">
+							<div class="fc_vert_slider_wrapper">
+								<input type="range" min="30" max="450" name="sliderFc_6" id="sliderFc_6" title="Fc" oninput='change_fc_slider(6)' />
+							</div>
+						</td>
+						<td id="cell_sliderFc_7">
+							<div class="fc_vert_slider_wrapper">
+								<input type="range" min="30" max="450" name="sliderFc_7" id="sliderFc_7" title="Fc" oninput='change_fc_slider(7)' />
+							</div>
+						</td>
+						<td id="cell_sliderFc_8">
+							<div class="fc_vert_slider_wrapper">
+								<input type="range" min="30" max="450" name="sliderFc_8" id="sliderFc_8" title="Fc" oninput='change_fc_slider(8)' />
+							</div>
+						</td>
+						<td id="cell_sliderFc_9">
+							<div class="fc_vert_slider_wrapper">
+								<input type="range" min="30" max="450" name="sliderFc_9" id="sliderFc_9" title="Fc" oninput='change_fc_slider(9)' />
+							</div>
+						</td>
+					</tr>
+					<tr>
+						<td></td>
+						<td id="cell_Fc_0">
+							<input id="Fc_0" name="Fc" value="32" type="text" class="fc_input" onchange="change_fc_textfield(0)" />
+						</td>
+						<td id="cell_Fc_1">
+							<input id="Fc_1" name="Fc" value="64" type="text" class="fc_input" onchange="change_fc_textfield(1)" />
+						</td>
+						<td id="cell_Fc_2">
+							<input id="Fc_2" name="Fc" value="125" type="text" class="fc_input" onchange="change_fc_textfield(2)" />
+						</td>
+						<td id="cell_Fc_3">
+							<input id="Fc_3" name="Fc" value="250" type="text" class="fc_input" onchange="change_fc_textfield(3)" />
+						</td>
+						<td id="cell_Fc_4">
+							<input id="Fc_4" name="Fc" value="500" type="text" class="fc_input" onchange="change_fc_textfield(4)" />
+						</td>
+						<td id="cell_Fc_5">
+							<input id="Fc_5" name="Fc" value="1000" type="text" class="fc_input" onchange="change_fc_textfield(5)" />
+						</td>
+						<td id="cell_Fc_6">
+							<input id="Fc_6" name="Fc" value="2000" type="text" class="fc_input" onchange="change_fc_textfield(6)" />
+						</td>
+						<td id="cell_Fc_7">
+							<input id="Fc_7" name="Fc" value="4000" type="text" class="fc_input" onchange="change_fc_textfield(7)" />
+						</td>
+						<td id="cell_Fc_8">
+							<input id="Fc_8" name="Fc" value="8000" type="text" class="fc_input" onchange="change_fc_textfield(8)" />
+						</td>
+						<td id="cell_Fc_9">
+							<input id="Fc_9" name="Fc" value="16000" type="text" class="fc_input" onchange="change_fc_textfield(9)" />
+						</td>
+					</tr>
+					<tr class="oddRow">
+						<td>Gain<br>(dB)</td>
+						<td id="cell_sliderGain_0">
+							<div id="sliderGain_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="-12" max="12" name="sliderGain_0" id="sliderGain_0" title="Gain" class="gain" oninput='change_gain_slider(0)' />
+							</div>
+						</td>
+						<td id="cell_sliderGain_1">
+							<div id="sliderGain_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="-12" max="12" name="sliderGain_1" id="sliderGain_1" title="Gain" class="gain" oninput='change_gain_slider(1)' />
+							</div>
+						</td>
+						<td id="cell_sliderGain_2">
+							<div id="sliderGain_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="-12" max="12" name="sliderGain_2" id="sliderGain_2" title="Gain" class="gain" oninput='change_gain_slider(2)' />
+							</div>
+						</td>
+						<td id="cell_sliderGain_3">
+							<div id="sliderGain_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="-12" max="12" name="sliderGain_3" id="sliderGain_3" title="Gain" class="gain" oninput='change_gain_slider(3)' />
+							</div>
+						</td>
+						<td id="cell_sliderGain_4">
+							<div id="sliderGain_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="-12" max="12" name="sliderGain_4" id="sliderGain_4" title="Gain" class="gain" oninput='change_gain_slider(4)' />
+							</div>
+						</td>
+						<td id="cell_sliderGain_5">
+							<div id="sliderGain_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="-12" max="12" name="sliderGain_5" id="sliderGain_5" title="Gain" class="gain" oninput='change_gain_slider(5)' />
+							</div>
+						</td>
+						<td id="cell_sliderGain_6">
+							<div id="sliderGain_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="-12" max="12" name="sliderGain_6" id="sliderGain_6" title="Gain" class="gain" oninput='change_gain_slider(6)' />
+							</div>
+						</td>
+						<td id="cell_sliderGain_7">
+							<div id="sliderGain_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="-12" max="12" name="sliderGain_7" id="sliderGain_7" title="Gain" class="gain" oninput='change_gain_slider(7)' />
+							</div>
+						</td>
+						<td id="cell_sliderGain_8">
+							<div id="sliderGain_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="-12" max="12" name="sliderGain_8" id="sliderGain_8" title="Gain" class="gain" oninput='change_gain_slider(8)' />
+							</div>
+						</td>
+						<td id="cell_sliderGain_9">
+							<div id="sliderGain_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="-12" max="12" name="sliderGain_9" id="sliderGain_9" title="Gain" class="gain" oninput='change_gain_slider(9)' />
+							</div>
+						</td>
+					</tr>
+					<tr class="oddRow">
+						<td></td>
+						<td id="cell_Gain_0">
+							<input id="Gain_0" name="Gain" value="0" type="text" class="gain_input" onchange="change_gain_textfield(0)" />
+						</td>
+						<td id="cell_Gain_1">
+							<input id="Gain_1" name="Gain" value="0" type="text" class="gain_input" onchange="change_gain_textfield(1)" />
+						</td>
+						<td id="cell_Gain_2">
+							<input id="Gain_2" name="Gain" value="0" type="text" class="gain_input" onchange="change_gain_textfield(2)" />
+						</td>
+						<td id="cell_Gain_3">
+							<input id="Gain_3" name="Gain" value="0" type="text" class="gain_input" onchange="change_gain_textfield(3)" />
+						</td>
+						<td id="cell_Gain_4">
+							<input id="Gain_4" name="Gain" value="0" type="text" class="gain_input" onchange="change_gain_textfield(4)" />
+						</td>
+						<td id="cell_Gain_5">
+							<input id="Gain_5" name="Gain" value="0" type="text" class="gain_input" onchange="change_gain_textfield(5)" />
+						</td>
+						<td id="cell_Gain_6">
+							<input id="Gain_6" name="Gain" value="0" type="text" class="gain_input" onchange="change_gain_textfield(6)" />
+						</td>
+						<td id="cell_Gain_7">
+							<input id="Gain_7" name="Gain" value="0" type="text" class="gain_input" onchange="change_gain_textfield(7)" />
+						</td>
+						<td id="cell_Gain_8">
+							<input id="Gain_8" name="Gain" value="0" type="text" class="gain_input" onchange="change_gain_textfield(8)" />
+						</td>
+						<td id="cell_Gain_9">
+							<input id="Gain_9" name="Gain" value="0" type="text" class="gain_input" onchange="change_gain_textfield(9)" />
+						</td>
+					</tr>
+					<tr>
+						<td>Q</td>
+						<td id="cell_sliderQ_0">
+							<div id="sliderQ_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="400" max="10000" name="sliderQ_0" id="sliderQ_0" title="Q" oninput='change_q_slider(0)' />
+							</div>
+						</td>
+						<td id="cell_sliderQ_1">
+							<div id="sliderQ_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="400" max="10000" name="sliderQ_1" id="sliderQ_1" title="Q" oninput='change_q_slider(1)' />
+							</div>
+						</td>
+						<td id="cell_sliderQ_2">
+							<div id="sliderQ_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="400" max="10000" name="sliderQ_2" id="sliderQ_2" title="Q" oninput='change_q_slider(2)' />
+							</div>
+						</td>
+						<td id="cell_sliderQ_3">
+							<div id="sliderQ_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="400" max="10000" name="sliderQ_3" id="sliderQ_3" title="Q" oninput='change_q_slider(3)' />
+							</div>
+						</td>
+						<td id="cell_sliderQ_4">
+							<div id="sliderQ_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="400" max="10000" name="sliderQ_4" id="sliderQ_4" title="Q" oninput='change_q_slider(4)' />
+							</div>
+						</td>
+						<td id="cell_sliderQ_5">
+							<div id="sliderQ_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="400" max="10000" name="sliderQ_5" id="sliderQ_5" title="Q" oninput='change_q_slider(5)' />
+							</div>
+						</td>
+						<td id="cell_sliderQ_6">
+							<div id="sliderQ_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="400" max="10000" name="sliderQ_6" id="sliderQ_6" title="Q" oninput='change_q_slider(6)' />
+							</div>
+						</td>
+						<td id="cell_sliderQ_7">
+							<div id="sliderQ_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="400" max="10000" name="sliderQ_7" id="sliderQ_7" title="Q" oninput='change_q_slider(7)' />
+							</div>
+						</td>
+						<td id="cell_sliderQ_8">
+							<div id="sliderQ_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="400" max="10000" name="sliderQ_8" id="sliderQ_8" title="Q" oninput='change_q_slider(8)' />
+							</div>
+						</td>
+						<td id="cell_sliderQ_9">
+							<div id="sliderQ_wrapper" class="short_vert_slider_wrapper">
+								<input type="range" min="400" max="10000" name="sliderQ_9" id="sliderQ_9" title="Q" oninput='change_q_slider(9)' />
+							</div>
+						</td>
+					</tr>
+					<tr>
+						<td></td>
+						<td id="cell_Q_0">
+							<input id="Q_0" name="Q" value="1.0" type="text" class="q_input" onchange="change_q_textfield(0)" />
+						</td>
+						<td id="cell_Q_1">
+							<input id="Q_1" name="Q" value="1.0" type="text" class="q_input" onchange="change_q_textfield(1)" />
+						</td>
+						<td id="cell_Q_2">
+							<input id="Q_2" name="Q" value="1.0" type="text" class="q_input" onchange="change_q_textfield(2)" />
+						</td>
+						<td id="cell_Q_3">
+							<input id="Q_3" name="Q" value="1.0" type="text" class="q_input" onchange="change_q_textfield(3)" />
+						</td>
+						<td id="cell_Q_4">
+							<input id="Q_4" name="Q" value="1.0" type="text" class="q_input" onchange="change_q_textfield(4)" />
+						</td>
+						<td id="cell_Q_5">
+							<input id="Q_5" name="Q" value="1.0" type="text" class="q_input" onchange="change_q_textfield(5)" />
+						</td>
+						<td id="cell_Q_6">
+							<input id="Q_6" name="Q" value="1.0" type="text" class="q_input" onchange="change_q_textfield(6)" />
+						</td>
+						<td id="cell_Q_7">
+							<input id="Q_7" name="Q" value="1.0" type="text" class="q_input" onchange="change_q_textfield(7)" />
+						</td>
+						<td id="cell_Q_8">
+							<input id="Q_8" name="Q" value="1.0" type="text" class="q_input" onchange="change_q_textfield(8)" />
+						</td>
+						<td id="cell_Q_9">
+							<input id="Q_9" name="Q" value="1.0" type="text" class="q_input" onchange="change_q_textfield(9)" />
+						</td>
+					</tr>
+					<tr class="oddRow">
+						<td>Type</td>
+						<td id="cell_type_0">
+							<button id="band0_bd" onclick="filter_type_change(0,0)">Band</button>
+							<button id="band0_lp" onclick="filter_type_change(0,1)">Low pass</button>
+							<button id="band0_hp" onclick="filter_type_change(0,2)">High pass</button>
+							<!--<button id="band0_ls" onclick="filter_type_change(0,3)">Low shelf</button>
+							<button id="band0_hs" onclick="filter_type_change(0,4)">High shelf</button>-->
+						</td>
+						<td id="cell_type_1">
+							<button id="band1_bd" onclick="filter_type_change(1,0)">Band</button>
+							<button id="band1_lp" onclick="filter_type_change(1,1)">Low pass</button>
+							<button id="band1_hp" onclick="filter_type_change(1,2)">High pass</button>
+							<!--<button id="band1_ls" onclick="filter_type_change(1,3)">Low shelf</button>
+							<button id="band1_hs" onclick="filter_type_change(1,4)">High shelf</button>-->
+						</td>
+						<td id="cell_type_2">
+							<button id="band2_bd" onclick="filter_type_change(2,0)">Band</button>
+							<button id="band2_lp" onclick="filter_type_change(2,1)">Low pass</button>
+							<button id="band2_hp" onclick="filter_type_change(2,2)">High pass</button>
+							<!--<button id="band2_ls" onclick="filter_type_change(2,3)">Low shelf</button>
+							<button id="band2_hs" onclick="filter_type_change(2,4)">High shelf</button>-->
+						</td>
+						<td id="cell_type_3">
+							<button id="band3_bd" onclick="filter_type_change(3,0)">Band</button>
+							<button id="band3_lp" onclick="filter_type_change(3,1)">Low pass</button>
+							<button id="band3_hp" onclick="filter_type_change(3,2)">High pass</button>
+							<!--<button id="band3_ls" onclick="filter_type_change(3,3)">Low shelf</button>
+							<button id="band3_hs" onclick="filter_type_change(3,4)">High shelf</button>-->
+						</td>
+						<td id="cell_type_4">
+							<button id="band4_bd" onclick="filter_type_change(4,0)">Band</button>
+							<button id="band4_lp" onclick="filter_type_change(4,1)">Low pass</button>
+							<button id="band4_hp" onclick="filter_type_change(4,2)">High pass</button>
+							<!--<button id="band4_ls" onclick="filter_type_change(4,3)">Low shelf</button>
+							<button id="band4_hs" onclick="filter_type_change(4,4)">High shelf</button>-->
+						</td>
+						<td id="cell_type_5">
+							<button id="band5_bd" onclick="filter_type_change(5,0)">Band</button>
+							<button id="band5_lp" onclick="filter_type_change(5,1)">Low pass</button>
+							<button id="band5_hp" onclick="filter_type_change(5,2)">High pass</button>
+							<!--<button id="band5_ls" onclick="filter_type_change(5,3)">Low shelf</button>
+							<button id="band5_hs" onclick="filter_type_change(5,4)">High shelf</button>-->
+						</td>
+						<td id="cell_type_6">
+							<button id="band6_bd" onclick="filter_type_change(6,0)">Band</button>
+							<button id="band6_lp" onclick="filter_type_change(6,1)">Low pass</button>
+							<button id="band6_hp" onclick="filter_type_change(6,2)">High pass</button>
+							<!--<button id="band6_ls" onclick="filter_type_change(6,3)">Low shelf</button>
+							<button id="band6_hs" onclick="filter_type_change(6,4)">High shelf</button>-->
+						</td>
+						<td id="cell_type_7">
+							<button id="band7_bd" onclick="filter_type_change(7,0)">Band</button>
+							<button id="band7_lp" onclick="filter_type_change(7,1)">Low pass</button>
+							<button id="band7_hp" onclick="filter_type_change(7,2)">High pass</button>
+							<!--<button id="band7_ls" onclick="filter_type_change(7,3)">Low shelf</button>
+							<button id="band7_hs" onclick="filter_type_change(7,4)">High shelf</button>-->
+						</td>
+						<td id="cell_type_8">
+							<button id="band8_bd" onclick="filter_type_change(8,0)">Band</button>
+							<button id="band8_lp" onclick="filter_type_change(8,1)">Low pass</button>
+							<button id="band8_hp" onclick="filter_type_change(8,2)">High pass</button>
+							<!--<button id="band8_ls" onclick="filter_type_change(8,3)">Low shelf</button>
+							<button id="band8_hs" onclick="filter_type_change(8,4)">High shelf</button>-->
+						</td>
+						<td id="cell_type_9">
+							<button id="band9_bd" onclick="filter_type_change(9,0)">Band</button>
+							<button id="band9_lp" onclick="filter_type_change(9,1)">Low pass</button>
+							<button id="band9_hp" onclick="filter_type_change(9,2)">High pass</button>
+							<!--<button id="band9_ls" onclick="filter_type_change(9,3)">Low shelf</button>
+							<button id="band9_hs" onclick="filter_type_change(9,4)">High shelf</button>-->
+						</td>
+					</tr>
+				</table>
+				<div style="clear: both;padding-top:10px;">
+					<a title="Apply default settings" class="button3off" href="javascript:;" onClick="apply_default_settings()"><span>Defaults</span></a>
+					<div style="float:right;">
+						<a title="Apply" class="button3off" href="javascript:;" onClick="apply_settings()"><span>Apply</span></a>
+						<a title="Close" class="button3off" href="javascript:;" onClick="navigate_to('/zone_settings.html')"><span>Close</span></a>
+					</div>
+				</div>
+			</div>
+			<div id="sidebar">
+				<ul>
+					<li>
+						<h2>Notes</h2>
+						<p>
+							The EQ settings are applied in addition to the bass and treble settings.
+						</p>
+						<p class="no_border">
+							The white curve in the frequency response shows the combined effect of the individual EQ bands. The curves shown are indicative only
+							and actual frequency response may differ slightly.
+						</p>
+						<p class="no_border" id="info_channels" style="display:none;">
+							The EQ settings for the left and right channels can be individually controlled by selecting &quot;Left channel&quot; or
+							&quot;Right channel&quot; in the channel selection control. By default &quot;Both channels&quot; is selected and EQ settings
+							are applied to both channels.
+						</p>
+						<p class="no_border">
+							Three types of filter are supported. The &quot;Band&quot; filter type adjusts a range of frequencies and is the default filter type.
+							The &quot;High pass&quot; and &quot;Low pass&quot; filter types cut off frequencies below or above the selected frequency with a roll-off
+							of 12 dB per octave. If a sharper roll-off is required then multiple high and or low pass filters can be used.
+							A Q of about 0.8 is recommended for the low and high pass filters.
+						</p>
+						<p class="no_border" id="info_10_band" style="display:none;">
+							The EQ band default frequencies each represent one octave and range from the lowest to the highest limits of human hearing.
+						</p>
+					</li>
+				</ul>
+			</div>
+			<div id='footer'>
+				<p>&copy; Copyright 2011-<span id='copyrightYear'></span> <a href='http://axiumcontrol.com' target='_parent'>Audio Engineering Ltd.</a> All rights reserved.</p>
+			</div>
+		</div>
+	</body>
+</html>

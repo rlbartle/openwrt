@@ -68,7 +68,7 @@ depends() {
 }
 
 ALL_HELP=""
-ALL_COMMANDS="boot shutdown depends"
+ALL_COMMANDS="boot shutdown depends fail"
 extra_command() {
 	local cmd="$1"
 	local help="$2"
@@ -159,6 +159,12 @@ extra_command "enabled" "Check if service is started on boot"
 		procd_kill "$(basename ${basescript:-$initscript})" "$1"
 		if eval "type service_stopped" 2>/dev/null >/dev/null; then
 			service_stopped
+		fi
+	}
+	
+	fail() {
+		if eval "type service_failed" 2>/dev/null >/dev/null; then
+			service_failed
 		fi
 	}
 

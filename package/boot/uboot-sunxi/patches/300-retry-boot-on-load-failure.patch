@@ -1,0 +1,49 @@
+--- u-boot-2025.01.orig/boot/bootm.c
++++ u-boot-2025.01/boot/bootm.c
+@@ -25,6 +25,7 @@
+ #include <linux/sizes.h>
+ #include <tpm-v2.h>
+ #include <tpm_tcg2.h>
++#include <u-boot/crc.h>
+ #if defined(CONFIG_CMD_USB)
+ #include <usb.h>
+ #endif
+@@ -86,6 +87,7 @@ static struct legacy_img_hdr *image_get_
+ 		puts("   Verifying Checksum ... ");
+ 		if (!image_check_dcrc(hdr)) {
+ 			printf("Bad Data CRC\n");
++			debug("Checksum 0x%08lx, expected 0x%08lx\n", crc32_wd(0, (unsigned char *)image_get_data(hdr), image_get_data_size(hdr), CHUNKSZ_CRC32), image_get_dcrc(hdr));
+ 			bootstage_error(BOOTSTAGE_ID_CHECK_CHECKSUM);
+ 			return NULL;
+ 		}
+@@ -309,9 +311,14 @@ static int bootm_find_os(const char *cmd
+ 	if (ret) {
+ 		if (ret == -EPROTOTYPE)
+ 			printf("Wrong Image Type for %s command\n", cmd_name);
+-
+-		printf("ERROR %dE: can't get kernel image!\n", ret);
+-		return 1;
++		static int boot_entries;
++		if (++boot_entries <= 3) {
++			debug("WARNING: can't get kernel image! (attempt #%d) Retrying..\n", boot_entries);
++			return BOOTM_ERR_RESET;
++		} else {
++			printf("ERROR %dE: can't get kernel image!\n", ret);
++			return 1;
++		}
+ 	}
+ 
+ 	/* get image parameters */
+@@ -980,8 +987,11 @@ int bootm_run_states(struct bootm_info *
+ 	if (!ret && (states & BOOTM_STATE_PRE_LOAD))
+ 		ret = bootm_pre_load(bmi->addr_img);
+ 
+-	if (!ret && (states & BOOTM_STATE_FINDOS))
++	if (!ret && (states & BOOTM_STATE_FINDOS)) {
+ 		ret = bootm_find_os(bmi->cmd_name, bmi->addr_img);
++		if (ret == BOOTM_ERR_RESET)
++			do_bootd(NULL, 0, bmi->argc, bmi->argv);
++	}
+ 
+ 	if (!ret && (states & BOOTM_STATE_FINDOTHER)) {
+ 		ulong img_addr;

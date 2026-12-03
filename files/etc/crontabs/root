@@ -1,0 +1,8 @@
+# Reboot at 3:05am every day
+# Note: To avoid infinite reboot loop, wait 70 seconds
+# and touch a file in /etc so clock will be set 
+# properly to 3:05AM on reboot before cron starts.
+04 3 * * * [ -f /tmp/axium_reboot_cron ] && { sleep 70 && touch /etc/banner && reboot; }
+
+# Every 3 hours check for temporary art files that haven't been used and clean them up.
+0 0,3,6,9,12,15,18,21 * * * find /tmp/art -type f -amin +179 -delete

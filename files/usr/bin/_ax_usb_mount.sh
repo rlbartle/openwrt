@@ -1,0 +1,30 @@
+#!/bin/sh
+ACTION=$1
+DEVBASE=$2
+DEVICE="/dev/${DEVBASE}"
+MOUNT_POINT=$(/bin/mount | /bin/grep ${DEVICE} | /usr/bin/awk '{ print $3 }')  # See if this drive is already mounted
+case "${ACTION}" in
+	add)
+		[ -n "${MOUNT_POINT}" ] && exit 1	# If already mounted then exit
+		eval $(/sbin/blkid -o udev ${DEVICE})	# Get info for this drive: $ID_FS_LABEL, $ID_FS_UUID, and $ID_FS_TYPE
+		OPTS="ro,relatime"	# Global mount options
+		# File system type specific mount options
+		if [ "${ID_FS_TYPE}" == "vfat" ]; then
+			OPTS+=",users,gid=100,umask=000,shortname=mixed,utf8=1,flush"
+		fi
+		MOUNT_POINT=/usr/axium/usbstorage/${ID_FS_UUID}
+		mkdir ${MOUNT_POINT} 2>/dev/null
+		# In case there is an error during mount process then cleanup the mountpoint
+		if ! /bin/mount -o ${OPTS} ${DEVICE} ${MOUNT_POINT}; then
+			rm -r ${MOUNT_POINT}
+			exit 1
+		fi
+		;;
+	remove)
+		if [ -n "${MOUNT_POINT}" ]; then
+			/bin/umount -l ${DEVICE}
+			rm -r ${MOUNT_POINT}
+		fi
+		;;
+esac
+/usr/bin/pkill -HUP AXPI

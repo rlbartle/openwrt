@@ -65,7 +65,7 @@ CONFIGURE_ARGS += \
 	--without-crypto \
 	--without-xattr \
 	--without-zstd \
-	--without-lzo \
+	--with-lzo \
 	--without-zlib
 
 define Package/ubi-utils/conffiles

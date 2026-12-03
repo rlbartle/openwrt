@@ -1,0 +1,25 @@
+--- a/meson.build
++++ b/meson.build
+@@ -465,17 +465,15 @@ if cc.has_function('dladdr', dependencie
+   cdata.set('HAVE_DLADDR', 1)
+ endif
+ 
+-have_iconv = false
+-if cc.has_function('iconv_open')
++iconv_dep = cc.find_library('iconv', required : false)
++have_iconv = iconv_dep.found()
++if not have_iconv and cc.has_function('iconv_open')
+   iconv_dep = dependency('', required : false)
+   have_iconv = true
+-  # tell the libiconv header to pretend to be libc iconv
+-  cdata.set('LIBICONV_PLUG', 1)
+-else
+-  iconv_dep = cc.find_library('iconv', required : false)
+-  have_iconv = iconv_dep.found()
+ endif
+ if have_iconv
++  # tell the libiconv header to pretend to be libc iconv
++  cdata.set('LIBICONV_PLUG', 1)
+   cdata.set('HAVE_ICONV', 1)
+   iconvconsttest = '''#include <iconv.h>
+ size_t iconv (iconv_t cd, char * *inbuf, size_t *inbytesleft, char * *outbuf, size_t *outbytesleft);

@@ -274,7 +274,7 @@ EOF
 }
 
 hostapd_common_add_bss_config() {
-	config_add_string 'bssid:macaddr' 'ssid:string'
+	config_add_string 'bssid:macaddr' 'ssid:string' 'ssid2:string'
 	config_add_boolean wds uapsd hidden utf8_ssid ppsk
 
 	config_add_int maxassoc max_inactivity
@@ -555,7 +555,7 @@ hostapd_set_bss_options() {
 		maxassoc max_inactivity disassoc_low_ack isolate auth_cache \
 		wps_pushbutton wps_label ext_registrar wps_pbc_in_m1 wps_ap_setup_locked \
 		wps_independent wps_device_type wps_device_name wps_manufacturer wps_pin \
-		macfilter ssid utf8_ssid uapsd hidden short_preamble rsn_preauth \
+		macfilter ssid ssid2 utf8_ssid uapsd hidden short_preamble rsn_preauth \
 		iapp_interface eapol_version dynamic_vlan ieee80211w nasid \
 		acct_secret acct_port acct_interval \
 		bss_load_update_period chan_util_avg_period sae_require_mfp sae_pwe sae_track_password \
@@ -853,7 +853,8 @@ hostapd_set_bss_options() {
 		}
 	}
 
-	append bss_conf "ssid=$ssid" "$N"
+	[ "x${ssid}" = 'x' ] || append bss_conf "ssid=${ssid}" "$N"
+	[ "x${ssid2}" = 'x' ] || append bss_conf "ssid2=${ssid2}" "$N"
 	[ -n "$network_bridge" ] && append bss_conf "bridge=$network_bridge${N}wds_bridge=" "$N"
 	[ -n "$network_ifname" ] && append bss_conf "snoop_iface=$network_ifname" "$N"
 	[ -n "$iapp_interface" ] && {
@@ -1332,7 +1333,7 @@ wpa_supplicant_add_network() {
 	wireless_vif_parse_encryption
 
 	json_get_vars \
-		ssid bssid key rsn_override \
+		ssid ssid2 bssid key rsn_override \
 		mcast_rate \
 		ieee80211w ieee80211r fils ocv beacon_prot \
 		multi_ap \
@@ -1356,6 +1357,10 @@ wpa_supplicant_add_network() {
 	set_default sae_pwe 2
 	set_default default_disabled 0
 
+	local ssid_str=
+	[ "x${ssid}" = 'x' ] || ssid_str="ssid=\"${ssid}\""
+	[ "x${ssid2}" = 'x' ] || ssid_str="ssid=${ssid2}"
+
 	local key_mgmt='NONE'
 	local network_data=
 	local T="	"
@@ -1375,7 +1380,7 @@ wpa_supplicant_add_network() {
 
 	[ "$_w_mode" = "mesh" ] && {
 		json_get_vars mesh_id mesh_fwding mesh_rssi_threshold encryption
-		[ -n "$mesh_id" ] && ssid="${mesh_id}"
+		[ -n "$mesh_id" ] && ssid_str="ssid=\"${mesh_id}\""
 
 		append network_data "mode=5" "$N$T"
 		[ -n "$mesh_fwding" ] && append network_data "mesh_fwding=${mesh_fwding}" "$N$T"
@@ -1639,7 +1644,7 @@ wpa_supplicant_add_network() {
 		cat >> "$_config" <<EOF
 network={
 	$scan_ssid
-	ssid="$ssid"
+	$ssid_str
 	key_mgmt=$key_mgmt
 	sae_pwe=$sae_pwe
 	$network_data

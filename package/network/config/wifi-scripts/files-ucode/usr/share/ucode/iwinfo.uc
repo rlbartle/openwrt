@@ -122,7 +122,7 @@ export function update() {
 			if (!v.ifname || !ifaces[v.ifname])
 				continue;
 
-			ifaces[v.ifname].ssid = v.config.ssid || v.config.mesh_id;
+			ifaces[v.ifname].ssid = v.config.ssid2 || v.config.ssid || v.config.mesh_id;
 			ifaces[v.ifname].radio = data.config;
 
 			let bss_info = ifaces[v.ifname].bss_info;
@@ -130,7 +130,7 @@ export function update() {
 
 			if (v.config.owe_transition && ifaces[owe_transition_ifname]) {
 				ifaces[v.ifname].owe_transition_ifname = owe_transition_ifname;
-				ifaces[owe_transition_ifname].ssid = v.config.ssid;
+				ifaces[owe_transition_ifname].ssid = v.config.ssid2 || v.config.ssid;
 				ifaces[owe_transition_ifname].radio = data.config;
 				ifaces[owe_transition_ifname].owe_transition_ifname = v.ifname
 			}

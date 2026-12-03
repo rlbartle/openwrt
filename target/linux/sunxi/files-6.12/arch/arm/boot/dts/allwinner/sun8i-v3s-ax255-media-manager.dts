@@ -1,0 +1,148 @@
+/*
+ * Copyright (C) 2016 Icenowy Zheng <icenowy@aosc.xyz>
+ *
+ * This file is dual-licensed: you can use it either under the terms
+ * of the GPL or the X11 license, at your option. Note that this dual
+ * licensing only applies to this file, and not this project as a
+ * whole.
+ *
+ *  a) This file is free software; you can redistribute it and/or
+ *     modify it under the terms of the GNU General Public License as
+ *     published by the Free Software Foundation; either version 2 of the
+ *     License, or (at your option) any later version.
+ *
+ *     This file is distributed in the hope that it will be useful,
+ *     but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *     GNU General Public License for more details.
+ *
+ * Or, alternatively,
+ *
+ *  b) Permission is hereby granted, free of charge, to any person
+ *     obtaining a copy of this software and associated documentation
+ *     files (the "Software"), to deal in the Software without
+ *     restriction, including without limitation the rights to use,
+ *     copy, modify, merge, publish, distribute, sublicense, and/or
+ *     sell copies of the Software, and to permit persons to whom the
+ *     Software is furnished to do so, subject to the following
+ *     conditions:
+ *
+ *     The above copyright notice and this permission notice shall be
+ *     included in all copies or substantial portions of the Software.
+ *
+ *     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ *     EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+ *     OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ *     NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+ *     HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+ *     WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+ *     FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+ *     OTHER DEALINGS IN THE SOFTWARE.
+ */
+
+#include "sun8i-v3s-licheepi-zero.dts"
+
+/ {
+	model = "AX-255 Internal Media Manager";
+	compatible = "axium,internal-amm", "allwinner,sun8i-v3s";
+
+	aliases {
+		ethernet0 = &emac;
+		serial1 = &uart1;
+	};
+
+	wifi_pwrseq: wifi-pwrseq {
+		compatible = "mmc-pwrseq-simple";
+		reset-gpios = <&pio 1 3 GPIO_ACTIVE_LOW>; /* PB3 */
+		post-power-on-delay-ms = <200>;
+		clocks = <&rtc CLK_OSC32K_FANOUT>;
+		clock-names = "ext_clock";
+	};
+};
+
+&codec {
+	status = "disabled";
+};
+
+&emac {
+	allwinner,leds-active-low;
+	status = "okay";
+};
+
+&mmc1 {
+	broken-cd;
+	bus-width = <4>;
+	mmc-pwrseq = <&wifi_pwrseq>;
+	non-removable;
+	vmmc-supply = <&reg_vcc3v3>;
+	vqmmc-supply = <&reg_vcc3v3>;
+	status = "okay";
+	brcmf: wifi@1 {
+		reg = <1>;
+		compatible = "brcm,bcm43430a1-fmac", "brcm,bcm4329-fmac";
+		interrupt-parent = <&pio>;
+		interrupts = <1 4 IRQ_TYPE_LEVEL_HIGH>; /* PB4 / EINT4 */
+		interrupt-names = "host-wake";
+	};
+};
+
+&spi0 {
+	status = "okay";
+	flash: spi-nand@0 {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		compatible = "spi-nand";
+		reg = <0>;
+		spi-max-frequency = <50000000>;
+		boot@0 {
+			label = "boot";
+			reg = <0x0000000 0x0200000>;
+		};
+		ubi0@200000 {
+			label = "ubi0";
+			reg = <0x0200000 0x0000000>;
+		};
+	};
+};
+
+/* &pio {
+	bt_host_wake: bt-host-wake-pin {
+		pins = "PB2";
+		function = "gpio_out";
+	};
+	bt_wake: bt-wake-pin {
+		pins = "PB1";
+		function = "gpio_in";
+	};
+	bt_reset: bt-reset-pin {
+		pins = "PB0";
+		function = "gpio_out";
+	};
+}; */
+
+&uart1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&uart1_pe_pins>, <&uart1_rts_cts_pins>;
+	status = "okay";
+	uart-has-rtscts;
+
+	bluetooth {
+		compatible = "brcm,bcm43430a1-bt";
+		clocks = <&rtc CLK_OSC32K_FANOUT>;
+		clock-names = "lpo";
+		max-speed = <1500000>;
+		/*brcm,bt-pcm-int-params = [01 02 00 01 01];
+		brcm,uses-autobaud-mode; */
+		vbat-supply = <&reg_vcc3v3>;
+		vddio-supply = <&reg_vcc3v3>;
+		/*reset-gpios = <&pio 1 0 GPIO_ACTIVE_LOW>; /* PB0 */
+		/*shutdown-gpios = <&pio 1 3 GPIO_ACTIVE_HIGH>; /* PB3 - AP6212 does not have BT_REG_ON - instead shared with WL_REG_ON */
+		shutdown-gpios = <&pio 1 0 GPIO_ACTIVE_HIGH>; /* PB0 - NOT to BT_REG_ON, but BT_RST_N instead. BT_REG_ON shared with WL_REG_ON */
+		device-wakeup-gpios = <&pio 1 1 GPIO_ACTIVE_HIGH>; /* PB1 */
+		interrupt-parent = <&pio>;
+		interrupts = <1 2 IRQ_TYPE_LEVEL_HIGH>; /* PB2 / EINT2 */
+		interrupt-names = "host-wakeup";
+		/* pinctrl-names = "default";
+		pinctrl-0 = <&bt_host_wake &bt_wake &bt_reset>; */
+	};
+};

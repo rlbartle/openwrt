@@ -142,6 +142,11 @@ ifneq ($(CONFIG_GCC_DEFAULT_SSP),)
 		--enable-default-ssp
 endif
 
+ifneq ($(CONFIG_PACKAGE_libgomp),)
+  GCC_CONFIGURE+= \
+		--enable-libgomp
+endif
+
 ifneq ($(CONFIG_EXTRA_TARGET_ARCH),)
   GCC_CONFIGURE+= \
 		--enable-biarch \

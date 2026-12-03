@@ -792,7 +792,7 @@ mac80211_add_mesh_params() {
 
 mac80211_setup_adhoc() {
 	local enable=$1
-	json_get_vars bssid ssid key mcast_rate
+	json_get_vars bssid ssid ssid2 key mcast_rate
 
 	NEWUMLIST="${NEWUMLIST}$ifname "
 
@@ -837,7 +837,8 @@ mac80211_setup_adhoc() {
 	json_add_object "$ifname"
 	json_add_string mode adhoc
 	[ -n "$default_macaddr" ] || json_add_string macaddr "$macaddr"
-	json_add_string ssid "$ssid"
+	[ -n "$ssid" ] && json_add_string ssid "$ssid"
+	[ -n "$ssid2" ] && json_add_string ssid2 "$ssid2"
 	json_add_string freq "$freq"
 	json_add_string htmode "$iw_htmode"
 	[ -n "$bssid" ] && json_add_string bssid "$bssid"
@@ -851,7 +852,7 @@ mac80211_setup_adhoc() {
 }
 
 mac80211_setup_mesh() {
-	json_get_vars ssid mesh_id mcast_rate
+	json_get_vars ssid ssid2 mesh_id mcast_rate
 	json_get_values iface_basic_rate_list basic_rate
 
 	mcval=
@@ -874,7 +875,8 @@ mac80211_setup_mesh() {
 	json_add_object "$ifname"
 	json_add_string mode mesh
 	[ -n "$default_macaddr" ] || json_add_string macaddr "$macaddr"
-	json_add_string ssid "$ssid"
+	[ -n "$ssid" ] && json_add_string ssid "$ssid"
+	[ -n "$ssid2" ] && json_add_string ssid2 "$ssid2"
 	json_add_string freq "$freq"
 	json_add_string htmode "$iw_htmode"
 	[ -n "$mcval" ] && json_add_string mcast-rate "$mcval"

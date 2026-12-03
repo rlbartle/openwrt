@@ -1,0 +1,51 @@
+# device is a simple client so no need for special firewall rules
+/etc/init.d/firewall stop
+/etc/init.d/firewall disable
+# no audio usage
+/etc/init.d/pulseaudio stop
+/etc/init.d/pulseaudio disable
+
+# move all the unneeded modules out of the load path.
+mkdir -p /root/modules.d.disabled/
+mv -f /etc/modules.d/nf-* /etc/modules.d/ipt-* /etc/modules.d/nf-ipt* /etc/modules.d/nft-* /etc/modules.d/nfnetlink /etc/modules.d/42-ip6tables /etc/modules.d/49-ipt-ipset /etc/modules.d/60-input-evdev /etc/modules.d/61-hid /etc/modules.d/bluetooth /etc/modules.d/lib-crc-ccitt /etc/modules.d/lib-crc32c /etc/modules.d/spi-dev /etc/modules.d/spi-gpio /root/modules.d.disabled/
+
+# modules built into kernel, so module scripts are bogus
+rm -f /etc/modules.d/02-crypto-hash /etc/modules.d/04-crypto-crc32c /etc/modules.d/09-crypto-* /etc/modules.d/10-crypto-ecdh /etc/modules.d/20-lib-crc16 /etc/modules.d/20-usb-core /etc/modules.d/20-zram /etc/modules.d/30-sound-core /etc/modules.d/50-cryptodev /etc/modules.d/55-sound-soc-core /etc/modules.d/65-sound-soc-sunxi /etc/modules.d/lib-lzo /etc/modules.d/mmc /etc/modules.d/rtl8723bs /etc/modules.d/brcmfmac /etc/modules.d/brcmutil /etc/modules.d/usb-audio /etc/modules-boot.d/02-crypto-hash /etc/modules-boot.d/04-crypto-crc32c /etc/modules-boot.d/09-crypto-* /etc/modules-boot.d/20-lib-crc16 /etc/modules-boot.d/20-usb-core /etc/modules-boot.d/mmc
+
+# modules built into kernel
+MODULES_DIR=/lib/modules/$(uname -r)/
+rm -f ${MODULES_DIR}cryptodev.ko
+[ -e ${MODULES_DIR}r8723bs.ko ] && {
+	rm -f ${MODULES_DIR}r8723bs.ko ${MODULES_DIR}compat.ko ${MODULES_DIR}cfg80211.ko ${MODULES_DIR}mac80211.ko
+}
+[ -e ${MODULES_DIR}brcmfmac.ko ] && {
+	rm -f ${MODULES_DIR}brcm* ${MODULES_DIR}compat.ko ${MODULES_DIR}cfg80211.ko ${MODULES_DIR}mac80211.ko
+}
+
+# not needed
+/etc/init.d/gpio_switch disable
+/etc/init.d/led disable
+rm -f /etc/init.d/gpio_switch /etc/init.d/led
+
+# for path compatibility with common modern packages
+ln -s /var/run/ /run
+
+## ! grep "^ubi0:rootfs" /proc/mounts >/dev/null && echo true || echo false
+ROOT_DEVICE=$(lsblk -oMOUNTPOINT,PKNAME -rn | awk '$1 ~ /^\/$/ { print $2 }')
+[ "mmcblk0" = ${ROOT_DEVICE} ] && {
+	#SD card only handling
+	#echo -e "# Put your custom commands here that should be executed once\n# the system init finished. By default this file does nothing.\n\n\nexit 0" > /etc/rc.local
+	#chmod +x /etc/rc.local
+	/etc/init.d/axpa stop
+	/etc/init.d/axpi stop
+	/etc/init.d/axpa disable
+	/etc/init.d/axpi disable
+} || {
+	#SPI-NAND/eMMC only handling
+	rm /home/axium/projects/system_settings
+}
+
+# Comment the above block and uncomment this, if the image is to be used for development and will have the AMM running immediately on first use..
+# mv /home/axium/projects/system_settings /home/axium/projects/.system_settings
+
+exit 0

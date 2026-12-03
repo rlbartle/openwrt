@@ -74,6 +74,7 @@ config USES_JFFS2_NAND
 
 config USES_EXT4
 	bool
+	select NAND_SUPPORT
 
 config USES_EROFS
 	bool

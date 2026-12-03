@@ -1,0 +1,13 @@
+--- a/arch/arm/boot/dts/allwinner/Makefile
++++ b/arch/arm/boot/dts/allwinner/Makefile
+@@ -261,6 +261,10 @@ dtb-$(CONFIG_MACH_SUN8I) += \
+ 	sun8i-v3s-anbernic-rg-nano.dtb \
+ 	sun8i-v3s-licheepi-zero.dtb \
+ 	sun8i-v3s-licheepi-zero-dock.dtb \
++	sun8i-v3s-licheepi-zero-spinand.dtb \
++	sun8i-v3s-ax255-media-manager.dtb \
++	sun8i-h3-ax255-media-manager.dtb \
++	sun8i-h3-ax1255-media-manager.dtb \
+ 	sun8i-v40-bananapi-m2-berry.dtb
+ dtb-$(CONFIG_MACH_SUN9I) += \
+ 	sun9i-a80-optimus.dtb \

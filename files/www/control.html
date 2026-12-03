@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width">
+		<title></title>
+		<link rel="stylesheet" type="text/css" href="button.css">
+		<link rel="stylesheet" type="text/css" href="style.css">
+		<script type="text/javascript" src="/jquery-1.7.2.min.js"></script>
+		<script type="text/javascript" src="/axium_devices.js"></script>
+		<script type="text/javascript" src="axium_core.js"></script>
+		<script type="text/javascript" src="control.js"></script>
+		<style>
+			div.outer_grid {
+				display: grid;
+				grid-template-columns: 550px 134px;	/* Note max-content does not work in older Safari versions so fixed pixel sizes are specified. */
+			}
+			div.src_grid {
+				display: grid;
+				grid-template-columns: 134px 134px 134px 134px;
+			}
+		</style>
+	</head>
+	<body onload="load()" onpageshow="pageshow()" onpagehide="pagehide()">
+		<div id='wrapper'>
+			<div class="left_align" id="control_name"><h1>&nbsp;</h1></div>
+			<div class="outer_grid">
+				<a title="Toggle standby" id="button_standby" class="buttonled2off" style="display:none" href="javascript:;" onClick="toggle_stby()">
+					<span id="button_standby_span" class="stby"></span></a>
+				<a title="Select another zone" class="button2off" href="javascript:;" onClick="navigate_to('/main.html')"><span>Zones</span></a>
+				<div class="src_grid">
+					<a id="button_s0" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(0)"><span id="s0">S1</span></a>
+					<a id="button_s1" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(1)"><span id="s1">S2</span></a>
+					<a id="button_s2" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(2)"><span id="s2">S3</span></a>
+					<a id="button_s3" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(3)"><span id="s3">S4</span></a>
+					<a id="button_s4" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(4)"><span id="s4">S5</span></a>
+					<a id="button_s5" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(5)"><span id="s5">S6</span></a>
+					<a id="button_s6" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(6)"><span id="s6">S7</span></a>
+					<a id="button_s7" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(7)"><span id="s7">S8</span></a>
+					<a id="button_s8" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(8)"><span id="s8">S9</span></a>
+					<a id="button_s9" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(9)"><span id="s9">S10</span></a>
+					<a id="button_s10" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(10)"><span id="s10">S11</span></a>
+					<a id="button_s11" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(11)"><span id="s11">S12</span></a>
+					<a id="button_s12" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(12)"><span id="s12">S13</span></a>
+					<a id="button_s13" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(13)"><span id="s13">S14</span></a>
+					<a id="button_s14" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(14)"><span id="s14">S15</span></a>
+					<a id="button_s15" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(15)"><span id="s15">S16</span></a>
+					<a id="button_s16" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(16)"><span id="s16">Airplay</span></a>
+					<!--s17 unused-->
+					<a id="button_s18" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(18)"><span id="s18">Media 1</span></a>
+					<a id="button_s19" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(19)"><span id="s19">Media 2</span></a>
+					<a id="button_s20" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(20)"><span id="s20">Media 3</span></a>
+					<a id="button_s21" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(21)"><span id="s21">Media 4</span></a>
+					<a id="button_s22" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(22)"><span id="s22">Media 5</span></a>
+					<a id="button_s23" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(23)"><span id="s23">Media 6</span></a>
+					<a id="button_s24" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(24)"><span id="s24">Media 7</span></a>
+					<a id="button_s25" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(25)"><span id="s25">Media 8</span></a>
+				</div>
+				<a id="btnSettings" title="Change settings for this zone" class="button2off" href="javascript:;" onClick="navigate_to('/zone_settings.html')"><span>Settings</span></a>
+				<div class="src_grid">
+					<a id="button_s32" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(32)"><span id="s32"></span></a>
+					<a id="button_s33" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(33)"><span id="s33"></span></a>
+					<a id="button_s34" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(34)"><span id="s34"></span></a>
+					<a id="button_s35" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(35)"><span id="s35"></span></a>
+					<a id="button_s36" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(36)"><span id="s36"></span></a>
+					<a id="button_s37" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(37)"><span id="s37"></span></a>
+					<a id="button_s38" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(38)"><span id="s38"></span></a>
+					<a id="button_s39" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(39)"><span id="s39"></span></a>
+					<a id="button_s40" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(40)"><span id="s40"></span></a>
+					<a id="button_s41" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(41)"><span id="s41"></span></a>
+					<a id="button_s42" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(42)"><span id="s42"></span></a>
+					<a id="button_s43" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(43)"><span id="s43"></span></a>
+					<a id="button_s44" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(44)"><span id="s44"></span></a>
+					<a id="button_s45" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(45)"><span id="s45"></span></a>
+					<a id="button_s46" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(46)"><span id="s46"></span></a>
+					<a id="button_s47" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(47)"><span id="s47"></span></a>
+					<a id="button_s48" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(48)"><span id="s48"></span></a>
+					<a id="button_s49" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(49)"><span id="s49"></span></a>
+					<a id="button_s50" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(50)"><span id="s50"></span></a>
+					<a id="button_s51" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(51)"><span id="s51"></span></a>
+					<a id="button_s52" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(52)"><span id="s52"></span></a>
+					<a id="button_s53" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(53)"><span id="s53"></span></a>
+					<a id="button_s54" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(54)"><span id="s54"></span></a>
+					<a id="button_s55" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(55)"><span id="s55"></span></a>
+					<a id="button_s56" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(56)"><span id="s56"></span></a>
+					<a id="button_s57" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(57)"><span id="s57"></span></a>
+					<a id="button_s58" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(58)"><span id="s58"></span></a>
+					<a id="button_s59" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(59)"><span id="s59"></span></a>
+					<a id="button_s60" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(60)"><span id="s60"></span></a>
+					<a id="button_s61" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(61)"><span id="s61"></span></a>
+					<a id="button_s62" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(62)"><span id="s62"></span></a>
+					<a id="button_s63" class="buttonled2off" style="display:none" href="javascript:;" onClick="send_source(63)"><span id="s63"></span></a>
+				</div>
+				<div></div>
+				<div id="div_volume">
+					<a title="Decrease volume" id="button_voldown" class="button4off" href="javascript:;">
+						<img id="button_voldown_icon" class="btn4icon" src="images/spinleft.png" alt="Decrease volume"></a>
+					<span class="VolReading"><span id="vol_reading"></span></span>
+					<a title="Increase volume" id="button_volup" class="button4off" href="javascript:;">
+						<img id="button_volup_icon" class="btn4icon" src="images/spinright.png" alt="Increase volume"></a>
+					<div id="vol_slider_wrapper" class="vol_slider_wrapper">
+						<input name="vol_slider" id="vol_slider" type="range" value="0" min="0" max="160" step="4" oninput="volume_change()" />
+					</div>
+				</div>
+				<a title="Toggle mute" id="button_mute" class="buttonled2off" href="javascript:;" onClick="toggle_mute()">
+					<span id="button_mute_span" class="mute"></span></a>
+			</div>
+			<div class="left_align" style="display:none" id="s0_ctrl"></div>
+			<div class="left_align" style="display:none" id="s1_ctrl"></div>
+			<div class="left_align" style="display:none" id="s2_ctrl"></div>
+			<div class="left_align" style="display:none" id="s3_ctrl"></div>
+			<div class="left_align" style="display:none" id="s4_ctrl"></div>
+			<div class="left_align" style="display:none" id="s5_ctrl"></div>
+			<div class="left_align" style="display:none" id="s6_ctrl"></div>
+			<div class="left_align" style="display:none" id="s7_ctrl"></div>
+			<div class="left_align" style="display:none" id="s8_ctrl"></div>
+			<div class="left_align" style="display:none" id="s9_ctrl"></div>
+			<div class="left_align" style="display:none" id="s10_ctrl"></div>
+			<div class="left_align" style="display:none" id="s11_ctrl"></div>
+			<div class="left_align" style="display:none" id="s12_ctrl"></div>
+			<div class="left_align" style="display:none" id="s13_ctrl"></div>
+			<div class="left_align" style="display:none" id="s14_ctrl"></div>
+			<div class="left_align" style="display:none" id="s15_ctrl"></div>
+			<div class="left_align" style="display:none" id="s16_ctrl"></div>
+			<div class="left_align" style="display:none" id="s18_ctrl"></div>
+			<div class="left_align" style="display:none" id="s19_ctrl"></div>
+			<div class="left_align" style="display:none" id="s20_ctrl"></div>
+			<div class="left_align" style="display:none" id="s21_ctrl"></div>
+			<div class="left_align" style="display:none" id="s22_ctrl"></div>
+			<div class="left_align" style="display:none" id="s23_ctrl"></div>
+			<div class="left_align" style="display:none" id="s24_ctrl"></div>
+			<div class="left_align" style="display:none" id="s25_ctrl"></div>
+			<div class="left_align" style="display:none" id="s32_ctrl"></div>
+			<div class="left_align" style="display:none" id="s33_ctrl"></div>
+			<div class="left_align" style="display:none" id="s34_ctrl"></div>
+			<div class="left_align" style="display:none" id="s35_ctrl"></div>
+			<div class="left_align" style="display:none" id="s36_ctrl"></div>
+			<div class="left_align" style="display:none" id="s37_ctrl"></div>
+			<div class="left_align" style="display:none" id="s38_ctrl"></div>
+			<div class="left_align" style="display:none" id="s39_ctrl"></div>
+			<div class="left_align" style="display:none" id="s40_ctrl"></div>
+			<div class="left_align" style="display:none" id="s41_ctrl"></div>
+			<div class="left_align" style="display:none" id="s42_ctrl"></div>
+			<div class="left_align" style="display:none" id="s43_ctrl"></div>
+			<div class="left_align" style="display:none" id="s44_ctrl"></div>
+			<div class="left_align" style="display:none" id="s45_ctrl"></div>
+			<div class="left_align" style="display:none" id="s46_ctrl"></div>
+			<div class="left_align" style="display:none" id="s47_ctrl"></div>
+			<div class="left_align" style="display:none" id="s48_ctrl"></div>
+			<div class="left_align" style="display:none" id="s49_ctrl"></div>
+			<div class="left_align" style="display:none" id="s50_ctrl"></div>
+			<div class="left_align" style="display:none" id="s51_ctrl"></div>
+			<div class="left_align" style="display:none" id="s52_ctrl"></div>
+			<div class="left_align" style="display:none" id="s53_ctrl"></div>
+			<div class="left_align" style="display:none" id="s54_ctrl"></div>
+			<div class="left_align" style="display:none" id="s55_ctrl"></div>
+			<div class="left_align" style="display:none" id="s56_ctrl"></div>
+			<div class="left_align" style="display:none" id="s57_ctrl"></div>
+			<div class="left_align" style="display:none" id="s58_ctrl"></div>
+			<div class="left_align" style="display:none" id="s59_ctrl"></div>
+			<div class="left_align" style="display:none" id="s60_ctrl"></div>
+			<div class="left_align" style="display:none" id="s61_ctrl"></div>
+			<div class="left_align" style="display:none" id="s62_ctrl"></div>
+			<div class="left_align" style="display:none" id="s63_ctrl"></div>
+			<div id='footer'>
+				<p>&copy; Copyright 2011-<span id='copyrightYear'></span> <a href='http://axiumcontrol.com' target='_parent'>Audio Engineering Ltd.</a> All rights reserved.</p>
+			</div>
+		</div>
+	</body>
+</html>

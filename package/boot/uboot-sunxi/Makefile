@@ -23,7 +23,7 @@ define U-Boot/Default
   BUILD_TARGET:=sunxi
   UBOOT_IMAGE:=u-boot-sunxi-with-spl.bin
   UENV:=default
-  HIDDEN:=1
+  CUSTOM_DEFCONFIG_FILE:=
 endef
 
 define U-Boot/a64-olinuxino
@@ -157,6 +157,32 @@ define U-Boot/LicheePi_Zero
   BUILD_SUBTARGET:=cortexa7
   NAME:=Lichee Pi Zero V3s
   BUILD_DEVICES:=licheepi_licheepi-zero-dock
+endef
+
+define U-Boot/LicheePi_Zero_SPINAND
+  BUILD_SUBTARGET:=cortexa7
+  NAME:=LicheePi Zero (SPI-NAND)
+  BUILD_DEVICES:=licheepi-zero-spinand
+endef
+
+define U-Boot/ZA55_MediaManager
+  BUILD_SUBTARGET:=cortexa7
+  NAME:=HDA ZA55 Internal Media Manager
+  BUILD_DEVICES:=za55-media-manager
+  $(if $(CONFIG_SUN8I_V3S_OFFSET_UBI),CUSTOM_DEFCONFIG_FILE:=ZA55_MediaManagerSPINAND,CUSTOM_DEFCONFIG_FILE:=ZA55_MediaManagerSDC)
+endef
+
+define U-Boot/AX255_MediaManager
+  BUILD_SUBTARGET:=cortexa7
+  NAME:=Axium AX-255 Internal Media Manager
+  BUILD_DEVICES:=ax255-media-manager
+  $(if $(CONFIG_SUN8I_V3S_OFFSET_UBI),CUSTOM_DEFCONFIG_FILE:=AX255_MediaManagerSPINAND,CUSTOM_DEFCONFIG_FILE:=AX255_MediaManagerSDC)
+endef
+
+define U-Boot/AX1255_MediaManager
+  BUILD_SUBTARGET:=cortexa7
+  NAME:=Axium AX-1255 Internal Media Manager
+  BUILD_DEVICES:=ax1255-media-manager
 endef
 
 define U-Boot/Linksprite_pcDuino3
@@ -426,6 +452,9 @@ UBOOT_TARGETS := \
 	OLIMEX_A13_SOM \
 	licheepi_nano \
 	LicheePi_Zero \
+	LicheePi_Zero_SPINAND \
+	AX255_MediaManager \
+	AX1255_MediaManager \
 	Linksprite_pcDuino \
 	Linksprite_pcDuino3 \
 	Linksprite_pcDuino3_Nano \
@@ -471,11 +500,15 @@ UBOOT_MAKE_FLAGS += \
 define Build/InstallDev
 	$(INSTALL_DIR) $(STAGING_DIR_IMAGE)
 	$(CP) $(PKG_BUILD_DIR)/$(UBOOT_IMAGE) $(STAGING_DIR_IMAGE)/$(BUILD_DEVICES)-u-boot-with-spl.bin
-	mkimage -C none -A arm -T script -d uEnv-$(UENV).txt \
-		$(STAGING_DIR_IMAGE)/$(BUILD_DEVICES)-boot.scr
+	$(if $(CONFIG_SUN8I_V3S_OFFSET_UBI),,mkimage -C none -A arm -T script -d uEnv-$(UENV).txt $(STAGING_DIR_IMAGE)/$(BUILD_DEVICES)-boot.scr)
 endef
 
 define Package/u-boot/install/default
+endef
+
+define Build/Prepare
+	$(call Build/Prepare/Default)
+	$(if $(CUSTOM_DEFCONFIG_FILE),$(CP) $(PKG_BUILD_DIR)/configs/$(CUSTOM_DEFCONFIG_FILE) $(PKG_BUILD_DIR)/configs/$(UBOOT_CONFIG)_defconfig)
 endef
 
 $(eval $(call BuildPackage/U-Boot))

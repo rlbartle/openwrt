@@ -1,0 +1,90 @@
+# read events with   logread -e axium-netifd 
+# logger -t axium-netifd $(env)
+
+# INTERFACE 	Name of the logical interface which went up or down (e.g. "wan” or "ppp0”)
+# DEVICE 		Physical device name which interface went up or down (e.g. "eth0.1” or "br-lan”)
+# IFUPDATE_ADDRESSES,IFUPDATE_PREFIXES 	"1” if address changed 
+#
+# Unfortunately these hotplug events are only triggered when the actions are made from ubus.
+# ie.		ubus call network.interface.loopback down
+# NOT 		ifconfig lo down 
+# In order to get that working we would need a daemon process connected to ubus which monitors netlink
+# events for the interfaces as well. It would then determine if the netlink events where outside of ubus
+# awareness and generate the respective events..
+
+activate_wifi_ap_mode () {
+	logger -t axium-netifd "activate_wifi_ap_mode.."
+	/usr/sbin/iptables -t nat -A PREROUTING -i wlan0 -p tcp -m multiport --dports 80,443 -j DNAT --to-destination 192.168.29.2:8080 2>/dev/null
+	/usr/sbin/iptables -t nat -A PREROUTING -i wlan0 -p tcp --dport 17030 -j DNAT --to-destination 192.168.29.2:17030 2>/dev/null
+	#/etc/init.d/dnsmasq start
+}
+
+deactivate_wifi_ap_mode () {
+	logger -t axium-netifd "deactivate_wifi_ap_mode.."
+	/usr/sbin/iptables -t nat -D PREROUTING -i wlan0 -p tcp -m multiport --dports 80,443 -j DNAT --to-destination 192.168.29.2:8080 2>/dev/null
+	/usr/sbin/iptables -t nat -D PREROUTING -i wlan0 -p tcp --dport 17030 -j DNAT --to-destination 192.168.29.2:17030 2>/dev/null
+	#/etc/init.d/dnsmasq stop
+}
+
+activate_wifi_bridge_mode () {
+	logger -t axium-netifd "activate_wifi_bridge_mode.."
+	echo 1 > /proc/sys/net/ipv4/ip_forward
+	echo 1 > /proc/sys/net/ipv6/conf/all/forwarding
+	echo 2 > /proc/sys/net/ipv6/conf/default/accept_ra
+	echo 2 > /proc/sys/net/ipv6/conf/all/accept_ra
+	(sleep 5; [ $(cat /proc/sys/net/ipv4/ip_forward) -eq 1 ] && {
+		/etc/init.d/parprouted start
+		/etc/init.d/ndppd start
+	};) &
+	logger -t axium-netifd "wlan-lan ARP/NDP Proxy started"
+}
+
+deactivate_wifi_bridge_mode () {
+	logger -t axium-netifd "deactivate_wifi_bridge_mode.."
+	/etc/init.d/parprouted stop; /etc/init.d/ndppd stop
+	echo 0 > /proc/sys/net/ipv4/ip_forward
+	echo 0 > /proc/sys/net/ipv6/conf/all/forwarding
+	echo 1 > /proc/sys/net/ipv6/conf/default/accept_ra
+	echo 1 > /proc/sys/net/ipv6/conf/all/accept_ra
+}
+
+#logger -t axium-netifd "$(date +'%b %e %T'): $INTERFACE($DEVICE) => $ACTION"
+
+if [ "$ACTION" == ifdown ]; then
+	#ifdown events don't have the $DEVICE variable set.
+	logger -t axium-netifd "$INTERFACE => down"
+	if [ "$INTERFACE" == wlan ]; then
+		# wifi interface being disabled.
+		#deactivate_wifi_bridge_mode
+		:
+	elif [ "$INTERFACE" == wlan_ap ]; then
+		# wifi interface being disabled.
+		deactivate_wifi_ap_mode 
+	elif [ "$INTERFACE" == public_vlan ]; then
+		# eth interface being disabled.
+		:
+	elif [ "$INTERFACE" == public_vlan_slave ]; then
+		# eth interface being disabled.
+		deactivate_wifi_bridge_mode
+	fi
+elif [ "$ACTION" == ifup ]; then
+	logger -t axium-netifd "$INTERFACE($DEVICE) => up"
+	if [ "$INTERFACE" == wlan -o "$INTERFACE" == public_vlan_slave ]; then
+		# TODO duplicate trigger since both interfaces will change at some point..
+		# Not much choice since we want BOTH interfaces to be up, so doing the action
+		# on both is the easiest way to ensure that.
+		deactivate_wifi_ap_mode
+		activate_wifi_bridge_mode
+	elif [ "$INTERFACE" == wlan_ap ]; then
+		deactivate_wifi_bridge_mode
+		activate_wifi_ap_mode
+	elif [ "$INTERFACE" == public_vlan ]; then
+		# not used since public_vlan is also used by AP mode..
+		#deactivate_wifi_ap_mode
+		#deactivate_wifi_bridge_mode
+		:
+	fi
+	
+	# DEVICE always seems to be set for ifup events
+	#[ -n "$DEVICE" ] && { }
+fi

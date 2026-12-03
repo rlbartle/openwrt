@@ -1493,3 +1493,315 @@ config KERNEL_WERROR
 	  and unusual warnings, or you have some architecture with problems,
 	  you may need to disable this config option in order to
 	  successfully build the kernel.
+
+#
+# Extra options (Axium additions)
+#
+
+config AXIUM_BUILT_IN_KERNEL
+	bool "Allow certain drivers to be built-in"
+
+if AXIUM_BUILT_IN_KERNEL
+
+config KERNEL_BT
+	bool "Built-in Bluetooth"
+
+config KERNEL_BRCMFMAC
+	bool "Built-in Broadcom Full MAC wireless driver"
+	select KERNEL_WLAN_VENDOR_BROADCOM
+	select KERNEL_CFG80211
+	select DRIVER_11AC_SUPPORT
+
+config KERNEL_RTL8723BS
+	bool "Built-in Realtek RTL8723BS wireless driver"
+	select KERNEL_CFG80211
+	select KERNEL_MAC80211
+
+config KERNEL_CFG80211
+	bool "Built-in CFG80211"
+
+config KERNEL_MAC80211
+	bool "Built-in MAC80211"
+
+config KERNEL_CRYPTODEV
+	bool "Built-in CRYPTODEV"
+
+endif
+
+config KERNEL_BT_BREDR
+	bool "Bluetooth Basic Rate / Enhanced Data Rate features"
+	depends on KERNEL_BT
+	default y
+
+config KERNEL_BT_HS
+	bool "Bluetooth High Speed features"
+	depends on KERNEL_BT
+	default y
+
+config KERNEL_BT_LE
+	bool "Bluetooth Low Energy features"
+	depends on KERNEL_BT
+	default y
+
+config KERNEL_BT_BNEP
+	bool "Bluetooth network encapsulation protocol"
+	depends on KERNEL_BT
+	default y
+
+config KERNEL_BT_RFCOMM
+	bool "Bluetooth Radio frequency communication"
+	depends on KERNEL_BT
+	default y
+
+config KERNEL_BT_HCIUART
+	bool "UART Host Controller Interface"
+	depends on KERNEL_BT
+	default y
+
+config KERNEL_BT_HCIUART_BCM
+	bool "Broadcom protocol support"
+	depends on KERNEL_BT_HCIUART
+	depends on KERNEL_BT_HCIUART_SERDEV
+	default n
+
+config KERNEL_BT_HCIUART_RTL
+	bool "Realtek protocol support"
+	depends on KERNEL_BT_HCIUART
+	depends on KERNEL_BT_HCIUART_SERDEV
+	default n
+
+config KERNEL_BT_HCIUART_SERDEV
+	bool
+	depends on KERNEL_BT_HCIUART
+	select KERNEL_SERIAL_DEV_BUS
+	select KERNEL_SERIAL_DEV_CTRL_TTYPORT
+	default y
+
+config KERNEL_SERIAL_DEV_BUS
+	bool "Core support for devices connected via a serial port"
+
+config KERNEL_SERIAL_DEV_CTRL_TTYPORT
+	bool
+
+config KERNEL_BT_HCIUART_BCSP
+	bool "BlueCore Serial Protocol"
+	depends on KERNEL_BT_HCIUART
+	default n
+
+config KERNEL_WLAN_VENDOR_BROADCOM
+	bool
+
+config KERNEL_BRCMFMAC_SDIO
+	bool
+	depends on KERNEL_BRCMFMAC
+	default y
+
+config KERNEL_BRCMFMAC_USB
+	bool
+	depends on KERNEL_BRCMFMAC
+	default n
+
+config KERNEL_BRCMFMAC_PCIE
+	bool
+	depends on KERNEL_BRCMFMAC
+	default n
+
+config KERNEL_BRCM_TRACING
+	bool
+	depends on KERNEL_BRCMFMAC
+	default n
+
+config KERNEL_BRCMDBG
+	bool
+	depends on KERNEL_BRCMFMAC
+	default n
+
+config KERNEL_EXTRA_FIRMWARE_DIR
+	string "Extra firmware dir"
+	depends on AXIUM_BUILT_IN_KERNEL
+	help
+		Directory in the kernel source tree for additional
+		firmware files. The KERNEL_EXTRA_FIRMWARE option
+		uses this dir for the path.
+
+config KERNEL_EXTRA_FIRMWARE
+	string "Firmware to be built into the kernel"
+	depends on AXIUM_BUILT_IN_KERNEL
+
+config KERNEL_CFG80211_CERTIFICATION_ONUS
+	bool
+	depends on KERNEL_CFG80211
+	default y
+
+config KERNEL_CFG80211_REQUIRE_SIGNED_REGDB
+	bool
+	depends on KERNEL_CFG80211
+	default y
+
+config KERNEL_CFG80211_USE_KERNEL_REGDB_KEYS
+	bool
+	depends on KERNEL_CFG80211
+	default y
+
+config KERNEL_CFG80211_EXTRA_REGDB_KEYDIR
+	string
+	depends on KERNEL_CFG80211
+	default ""
+
+config KERNEL_CFG80211_DEVELOPER_WARNINGS
+	bool
+	depends on KERNEL_CFG80211
+	default y
+
+config KERNEL_CFG80211_DEFAULT_PS
+	bool
+	depends on KERNEL_CFG80211
+	default y
+
+config KERNEL_WIRELESS_EXT
+	bool
+	default n
+
+config KERNEL_CFG80211_WEXT
+	bool
+	depends on KERNEL_CFG80211 && KERNEL_WIRELESS_EXT
+	default n
+
+config KERNEL_CFG80211_REG_CELLULAR_HINTS
+	bool
+	depends on KERNEL_CFG80211
+	default n
+
+config KERNEL_CFG80211_REG_RELAX_NO_IR
+	bool
+	depends on KERNEL_CFG80211
+	default n
+
+config KERNEL_CFG80211_DEBUGFS
+	bool
+	depends on KERNEL_CFG80211
+	default n
+
+config KERNEL_CFG80211_CRDA_SUPPORT
+	bool
+	depends on KERNEL_CFG80211
+	default n
+
+config KERNEL_NL80211_TESTMODE
+	bool
+	depends on KERNEL_CFG80211
+	default n
+
+config KERNEL_MAC80211_RC_MINSTREL
+	bool
+	depends on KERNEL_MAC80211
+	default y
+
+config KERNEL_MAC80211_LEDS
+	bool
+	depends on KERNEL_MAC80211
+	default y
+
+config KERNEL_MAC80211_MESH
+	bool
+	depends on KERNEL_MAC80211
+	default n
+
+config KERNEL_MAC80211_DEBUGFS
+	bool
+	depends on KERNEL_MAC80211
+	default n
+
+config KERNEL_MAC80211_DEBUG_MENU
+	bool
+	depends on KERNEL_MAC80211
+	default n
+
+config KERNEL_MAC80211_HWSIM
+	bool
+	depends on KERNEL_MAC80211
+	default n
+
+config KERNEL_ARM_MODULE_PLTS
+	bool "ARM PLTS"
+	help
+		If the kernel size gets too large, the limited
+		thumb instruction set causes problems. This
+		option ensures that any extra modules are able
+		to be loaded.
+
+config V3S_AUDIO_BUILT_IN
+	bool "Include the V3S audio drivers"
+	select KERNEL_SND_HWDEP
+	select KERNEL_SND_SEQ_DEVICE
+	select KERNEL_SND_RAWMIDI
+	select KERNEL_SND_MIXER_OS
+	select KERNEL_SND_PCM_OSS
+	select KERNEL_SND_USB_AUDIO
+	select KERNEL_SND_SUN4I_CODEC
+	select KERNEL_SND_SUN4I_I2S
+	select KERNEL_SND_SUN4I_SPDIF
+	select KERNEL_SND_SUN8I_ADDA_PR_REGMAP
+	select KERNEL_SND_SUN8I_CODEC_ANALOG
+
+config KERNEL_SND_HWDEP
+	bool
+
+config KERNEL_SND_SEQ_DEVICE
+	bool
+
+config KERNEL_SND_RAWMIDI
+	bool
+
+config KERNEL_SND_MIXER_OS
+	bool
+
+config KERNEL_SND_PCM_OSS
+	bool
+
+config KERNEL_SND_USB_AUDIO
+	bool
+
+config KERNEL_SND_SUN4I_CODEC
+	bool
+
+config KERNEL_SND_SUN4I_I2S
+	bool
+
+config KERNEL_SND_SUN4I_SPDIF
+	bool
+
+config KERNEL_SND_SUN8I_ADDA_PR_REGMAP
+	bool
+
+config KERNEL_SND_SUN8I_CODEC_ANALOG
+	bool
+
+config KERNEL_SND_SUN8I_ADDA_PR_REGMAP
+	bool
+
+config KERNEL_USB_USBNET
+	tristate
+
+config KERNEL_USB_NET_CDCETHER
+	tristate "Include support for CDC Ethernet"
+	select KERNEL_USB_USBNET
+	default m
+
+config H3_AUDIO_BUILT_IN
+	bool "Include the H3 audio drivers"
+	select KERNEL_SND_HWDEP
+	select KERNEL_SND_SEQ_DEVICE
+	select KERNEL_SND_RAWMIDI
+	select KERNEL_SND_MIXER_OS
+	select KERNEL_SND_PCM_OSS
+	select KERNEL_SND_USB_AUDIO
+	select KERNEL_SND_SUN4I_CODEC
+	select KERNEL_SND_SUN4I_I2S
+	select KERNEL_SND_SUN4I_SPDIF
+	select KERNEL_SND_SUN8I_ADDA_PR_REGMAP
+	select KERNEL_SND_SUN8I_CODEC_ANALOG
+	select KERNEL_SND_SOC_PCM5102A
+
+config KERNEL_SND_SOC_PCM5102A
+	tristate

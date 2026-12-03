@@ -1,0 +1,6 @@
+# This script is sourced by odhcp6c's dhcpv6.script at every DHCP event.
+
+# ignore updated actions as they are too frequent and aren't useful
+[ "${2}" != "ra-updated" -a "${2}" != "updated" ] && {
+	logger -t axium-netifd-odhcp6c "Action: ${2} Interface: ${1}"
+}

@@ -1,0 +1,5 @@
+config lighttpd main
+	# Server document root
+	option home             '/www'
+	option port             '8080'
+	option error_page       ''

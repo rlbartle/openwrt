@@ -1,0 +1,14 @@
+# parprouted and ndppd are only used when in WiFi mode - not by default.
+/etc/init.d/parprouted stop
+/etc/init.d/parprouted disable
+/etc/init.d/ndppd stop
+/etc/init.d/ndppd disable
+# For bluetooth support
+/etc/init.d/pulseaudio enable
+
+# WiFi AP mode SSID
+LAST_MAC_BYTES=$(cat /sys/class/net/wlan0/address | tr -d :); LAST_MAC_BYTES=${LAST_MAC_BYTES: -6:6}
+# uci set wireless.access_point_radio0.ssid2=\"Autonomic-M150-$LAST_MAC_BYTES\"
+uci set wireless.access_point_radio0.ssid2=\"Axium-255-$LAST_MAC_BYTES\"
+
+exit 0

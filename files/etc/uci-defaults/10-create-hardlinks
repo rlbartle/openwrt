@@ -1,0 +1,3 @@
+cp -rlp /home/axium/projects /usr/axium/projects_default
+
+exit 0

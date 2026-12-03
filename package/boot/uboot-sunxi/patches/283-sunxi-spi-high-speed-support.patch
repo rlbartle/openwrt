@@ -1,0 +1,98 @@
+--- u-boot-2025.01.orig/drivers/spi/spi-sunxi.c
++++ u-boot-2025.01/drivers/spi/spi-sunxi.c
+@@ -29,6 +29,7 @@
+ #include <asm/global_data.h>
+ #include <dm/device_compat.h>
+ #include <linux/bitops.h>
++#include <clk/sunxi.h>
+ 
+ #include <asm/bitops.h>
+ #include <asm/io.h>
+@@ -71,17 +72,19 @@ DECLARE_GLOBAL_DATA_PTR;
+ #define SUN4I_XMIT_CNT(cnt)		((cnt) & SUN4I_MAX_XFER_SIZE)
+ #define SUN4I_FIFO_STA_RF_CNT_BITS	0
+ 
++#define SUNXI_PLL_P0_CLOCK		600000000	/* 600 MHz */
++#define SUNXI_OSC24M_CLOCK		24000000	/* 24 MHz */
++
+ #ifdef CONFIG_MACH_SUNIV
+ /* the AHB clock, which we programmed to be 1/3 of PLL_PERIPH@600MHz */
+ #define SUNXI_INPUT_CLOCK		200000000	/* 200 MHz */
+ #define SUN4I_SPI_MAX_RATE		(SUNXI_INPUT_CLOCK / 2)
++#define SUN4I_SPI_DEFAULT_RATE		1000000
+ #else
+-/* the SPI mod clock, defaulting to be 1/1 of the HOSC@24MHz */
+-#define SUNXI_INPUT_CLOCK		24000000	/* 24 MHz */
+-#define SUN4I_SPI_MAX_RATE		SUNXI_INPUT_CLOCK
++#define SUN4I_SPI_MAX_RATE		100000000
++#define SUN4I_SPI_DEFAULT_RATE		SUNXI_OSC24M_CLOCK
+ #endif
+ #define SUN4I_SPI_MIN_RATE		3000
+-#define SUN4I_SPI_DEFAULT_RATE		1000000
+ #define SUN4I_SPI_TIMEOUT_MS		1000
+ 
+ #define SPI_REG(priv, reg)		((priv)->base + \
+@@ -230,6 +233,43 @@ err_ahb:
+ 	return ret;
+ }
+ 
++#ifndef CONFIG_MACH_SUNIV
++static inline const struct ccu_clk_gate *plat_to_gate(struct ccu_plat *plat, unsigned long id) {
++	return &plat->desc->gates[id];
++}
++
++static u32 sun4i_spi_check_clk_speed(struct clk *clk, u32 xfer_speed) {
++	struct ccu_plat *plat = dev_get_plat(clk->dev);
++	const struct ccu_clk_gate *gate = plat_to_gate(plat, clk->id);
++	u32 reg, clock_speed;
++
++	if (!(gate->flags & CCU_CLK_F_IS_VALID)) {
++		printf("%s: (CLK#%ld) unhandled\n", __func__, clk->id);
++		return 0;
++	}
++
++	reg = readl(plat->base + gate->off);
++	clock_speed = ((reg & 0x3000000) == 0 ? SUNXI_OSC24M_CLOCK : SUNXI_PLL_P0_CLOCK) / (2 << ((int)((reg & 0x30000) >> 16) - 1)) / ((reg & 0xF) + 1);
++	if (xfer_speed > clock_speed || !(clock_speed % xfer_speed)) {
++		debug("spi-sunxi xfer_speed %d, changing from clock %d to %d\n", xfer_speed, clock_speed, (xfer_speed > SUNXI_OSC24M_CLOCK || !(SUNXI_PLL_P0_CLOCK % xfer_speed)) ? SUN4I_SPI_MAX_RATE : SUNXI_OSC24M_CLOCK);
++
++		reg &= 0x80000000;
++		if (xfer_speed > SUNXI_OSC24M_CLOCK || !(SUNXI_PLL_P0_CLOCK % xfer_speed)) {
++			//PLL_PERIPH0 clock source fixed to 100MHz
++			reg |= 1 << 24; // PLL_PERIPH0
++			reg |= 1 << 16; // Pre-divide ratio of 2
++			reg |= 2; // Divide ratio of 3
++			clock_speed = 100000000;
++		} else {
++			clock_speed = SUNXI_OSC24M_CLOCK;
++		}
++		writel(reg, plat->base + gate->off);
++	}
++
++	return clock_speed;
++}
++#endif
++
+ static void sun4i_spi_set_speed_mode(struct udevice *dev)
+ {
+ 	struct sun4i_spi_priv *priv = dev_get_priv(dev);
+@@ -263,12 +303,18 @@ static void sun4i_spi_set_speed_mode(str
+ 	 * 1:1 ration for sun6i/sun8i variants.
+ 	 */
+ 
++#ifdef CONFIG_MACH_SUNIV
+ 	div = DIV_ROUND_UP(SUNXI_INPUT_CLOCK, priv->freq);
++#else
++	if ((reg = sun4i_spi_check_clk_speed(&priv->clk_mod, priv->freq)) == 0)
++		reg = SUNXI_OSC24M_CLOCK;
++	div = DIV_ROUND_UP(reg, priv->freq);
++#endif
+ 	div_cdr2 = DIV_ROUND_UP(div, 2);
+ 	reg = readl(SPI_REG(priv, SPI_CCR));
+ 
+ 	if (div != 1 && (div_cdr2 <= (SUN4I_CLK_CTL_CDR2_MASK + 1))) {
+-		reg &= ~(SUN4I_CLK_CTL_CDR2_MASK | SUN4I_CLK_CTL_DRS);
++		reg &= ~SUN4I_CLK_CTL_CDR2_MASK;
+ 		reg |= SUN4I_CLK_CTL_CDR2(div_cdr2 - 1) | SUN4I_CLK_CTL_DRS;
+ 	} else {
+ 		div = fls(div - 1);

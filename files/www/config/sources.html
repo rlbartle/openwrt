@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width">
+		<title>Axium Media Manager Configuration - Sources</title>
+		<link rel="stylesheet" type="text/css" href="/button.css">
+		<link rel="stylesheet" type="text/css" href="/style.css">
+		<script type="text/javascript" src="/jquery-1.7.2.min.js"></script>
+		<script type="text/javascript" src="/virtual_zonehosts.js"></script>
+		<script type="text/javascript" src="/axium_devices.js"></script>
+		<script type="text/javascript" src="sources.scripts.js"></script>
+		<script type="text/javascript" src="/axium_core.js"></script>
+		<style>
+			input[type="button"] {
+				padding: 1px 3px;
+			}
+			th.column {
+				text-decoration: none;
+				text-align:center;
+				vertical-align:top;
+				padding-right:initial;
+			}
+			span.more_info {
+				font-size:x-small;
+				white-space:nowrap;
+			}
+			td.oddRow {
+				background-color:rgba(255,255,255,0.1);
+			}
+			tr.analogue, span.analogue {
+				background-color:#603030;
+			}
+			tr.coax, span.coax {
+				background-color:#906038;
+			}
+			tr.optical, span.optical {
+				background-color:#404850;
+			}
+			tr.HDMI, span.HDMI {
+				background-color:#286848;
+			}
+			tr.analogue_coax, span.analogue_coax {
+				background-image:linear-gradient(90deg, #603030 40%, #906038 60%);
+			}
+			tr.optical_coax, span.optical_coax {
+				background-image:linear-gradient(90deg, #404850 40%, #906038 60%);
+			}
+			tr.remote {
+				background-image:repeating-linear-gradient(45deg, rgba(0,0,0,0), rgba(16,16,64,0.5) 5%, rgba(0,0,0,0) 10%);
+			}
+			span.remote {
+				background-image:repeating-linear-gradient(45deg, rgba(0,0,0,0), rgba(16,16,64,0.5) 25%, rgba(0,0,0,0) 50%);
+			}
+		</style>
+	</head>
+	<body>
+		<noscript>
+			<p>
+				<strong>Javascript must be enabled for this application.</strong>
+			</p>
+		</noscript>
+		<div class="notification-panel" id="notificationBanner" style="display:none">
+			<strong> </strong>
+			<br>
+			<span onclick="hideNotificationBanner();" class="notification-button">&times;</span>
+		</div>
+		<div id='wrapper'>
+			<div class="notification-panel" id="notificationBannerPlaceholder" style="display:none"></div>
+			<div id='menu'>
+				<a href='/' target='_parent' class='button2off' title="Zone control"><span>Control</span></a>
+				<a href='javascript:;' onClick='navigate_to("machine.html")' class='button2off' title="Device settings"><span>Device</span></a>
+				<a href='javascript:;' onClick='navigate_to("zones.html")' class='button2off' title="Zone settings"><span>Zones</span></a>
+				<a href='javascript:;' onClick='navigate_to("sources.html")' class='button2on' title="Source settings"><span>Sources</span></a>
+				<a href='javascript:;' onClick='navigate_to("connections.html")' class='button2off' title="Connections"><span>Connections</span></a>
+				<a href='javascript:;' onClick='navigate_to("services.html")' class='button2off' title="Services settings"><span>Services</span></a>
+				<a href='javascript:;' onClick='navigate_to("management.html")' class='button2off' title="Diagnostics log and device management"><span>Management</span></a>
+			</div>
+			<div id='page'>
+				<div id='content' class="grow-width">
+					<h1 class="title">Source Settings</h1>
+					<div id="sourcesByAmp">
+					</div>
+					<div class="entry" id='distributed_sources'>
+						<fieldset id='distributed_sources'>
+							<legend>
+								<span>Distributed Sources</span>
+							</legend>
+							<div id="distributed_sources_conflicts" style="float:left;display:none">
+								<span style="color:red">&#9888; Distributed source definitions on other devices are in conflict with this device!</span>
+								<input type="button" style="float:right" value="Fix by applying settings from other device" title="Synchronises with the distributed source settings used on another device so that any inconsistencies in the system are eliminated." onclick="dist_sources_sync_all(false);">
+								<p style="clear: both"></p>
+							</div>
+							<div style="float:left">
+								<input type="checkbox" id="adsa_enable" title="Allow automatic distributed source assignments." onclick='adsa_enable_click();' />
+								<label id="lb_adsa_enable" for="adsa_enable">Allow automatic assignments</label>
+							</div>
+							<div style="float:right">
+								<input type="button" value="Sync all devices to this" title="Synchronises the distributed source assignments set on this device to all other devices currently online so that any inconsistencies between them are eliminated." onclick="dist_sources_sync_all(true);">
+							</div>
+							<table id='distributed_sources' width='100%' style='table-layout:fixed'>
+								<thead>
+									<tr>
+										<th class='column' style='text-align:left;width:7em'>Distributed<br>Source</th>
+										<th class='column' style='text-align:left'>Device</th>
+										<th class='column' style='text-align:left'>Source</th>
+									</tr>
+								</thead>
+							</table>
+						</fieldset>
+					</div>
+				</div>
+				<div id="sidebar">
+					<ul>
+						<li>
+							<h2>Source Settings</h2>
+							<p>
+								This allows you to rename the audio sources in the Axium system.
+								Source names have a maximum length of 32 characters.
+								The sources listed are those on each device found on the network.
+							</p>
+							<p class="no_border">
+								Sources that are marked as "independent" can have different names and have different enable settings than the
+								equivalent sources on other amplifiers. Non-independent sources are used in an amplifier stack setup where
+								the sources are fed from one amplifier to the next up the stack. Names and enable statuses of such sources
+								are synchronised across all amplifiers in the system. Not all amplifier types support independent sources.
+							</p>
+							<p class="no_border">
+								Source disabling is useful for preventing unpopulated amplifier inputs from being listed in user interfaces,
+								if the user interface supports this feature and if the amplifier supports sources disabling.
+								Disabled sources are usually marked as "independent" unless the source is to be disabled on every
+								amplifier in the system, in which case every amplifier must support source disabling.
+							</p>
+							<p class="no_border">
+								Audio synchronisation has two modes, "Real-time" and "System-wide".
+								Real-time mode is used when the audio needs to be synchronised with a TV panel (lip sync) or other real-world references. However remote amplifiers
+								that receive their audio via WiFi will not be real-time and therefore unsynchronised.
+								System-wide mode is used when the audio from all amplifiers should be in sync, regardless of network connection. This mode may require buffering
+								to be used which delays the audio making it unsynchronised with the source of the audio. Media sources always use system-wide mode.
+							</p>
+							<p id="analogue_source_gain_info" class="no_border" style="display:none">
+								The gain for analogue sources can be adjusted for balancing them with digital sources. Care must be taken not to
+								overdrive the analogue inputs otherwise distortion will result.
+							</p>
+							<p id="digital_source_gain_info" class="no_border" style="display:none">
+								The gain for individual sources can be adjusted for balancing them with other sources.
+							</p>
+						</li>
+						<li id='designated_zone_source_info'>
+							<h2>Designated Zone and Source</h2>
+							<p>
+								The designated zone and source are used to enable distributed source playback functionality for the zones on the device using them.
+								The designated zone is an Axium zone which will handle the actual distributed source functionality. Ideally this zone should be a
+								preamp or have a digital i/o mapping to it. The designated source is the third party source used to receive the audio provided by
+								the designated zone.
+							</p>
+							<p class="no_border">
+								The system will do its best to keep the source selection of the designated zone and the device zone synchronised when necessary.
+								However if the designated zone is used to select a non-distributed source while the third party device is using the designated source,
+								then the device zone may show the incorrect source since it can't track it. For this reason, in this case it is recommended to treat
+								the designated zone as a slave and not control it directly.
+							</p>
+						</li>
+						<li id='distributed_source_info'>
+							<h2>Distributed Sources</h2>
+							<p>
+								Distributed sources are sources connected to other Axium amplifiers distributed across the network.
+								Up to 32 distributed sources can be defined system-wide.
+							</p>
+							<p class="no_border">
+								Distributed sources for each device are automatically assigned by default if no distributed sources for the device
+								are defined manually. Such automatic assignments are not shown in the table. This feature can be enabled and disabled.
+							</p>
+						</li>
+						<li id='distributed_source_conflict_info' style="display:none">
+							<h2><span style="color:red">&#9888; Conflicting settings</span></h2>
+							<p></p>
+						</li>
+					</ul>
+				</div>
+				<p style="clear: both"></p>
+			</div>
+			<div id='footer'>
+				<p>&copy; Copyright 2011-<span id='copyrightYear'></span> <a href='http://axiumcontrol.com' target='_parent'>Audio Engineering Ltd.</a> All rights reserved.</p>
+			</div>
+		</div>
+	</body>
+</html>

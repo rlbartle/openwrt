@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width">
+		<title>Management</title>
+		<link rel="stylesheet" type="text/css" href="/button.css">
+		<link rel="stylesheet" type="text/css" href="/style.css">
+<!-- 		<link rel="stylesheet" type="text/css" href="/flatpickr.min.css"> -->
+		<script type="text/javascript" src="/axium_core.js"></script>
+<!-- 		<script type="text/javascript" src="/flatpickr.js"></script> -->
+		<script type="text/javascript" src="management.js"></script>
+		<style>
+			button {
+				background-color: #404060;
+				color: #d2d7dc;
+				border: 1px solid gray;
+				font-family: trebuchet ms,tahoma,verdana,arial,sans-serif;
+				font-size: 0.9em;
+			}
+			button:hover {
+				background-color: #606080;
+			}
+			button:active {
+				background-color: #606080;
+				color: white;
+			}
+			button:disabled {
+				color: gray;
+			}
+			label.file {
+				background-color: #404060;
+				color: #d2d7dc;
+				border: 1px solid gray;
+				padding: 1px 6px;
+				font-size: 0.9em;
+			}
+			label.file:hover {
+				background-color: #606080;
+			}
+			label.file:active {
+				background-color: #606080;
+				color: white;
+			}
+		</style>
+	</head>
+	<body onload="load()" onpageshow="pageshow()" onpagehide="pagehide()">
+		<noscript>
+			<p>
+				<strong>Javascript must be enabled for this application.</strong>
+			</p>
+		</noscript>
+		<div id='wrapper'>
+			<div id='menu'>
+				<a href='/' target='_parent' class='button2off' title="Zone control"><span>Control</span></a>
+				<a href='javascript:;' onClick='navigate_to("machine.html")' class='button2off' title="Device settings"><span>Device</span></a>
+				<a href='javascript:;' onClick='navigate_to("zones.html")' class='button2off' title="Zone settings"><span>Zones</span></a>
+				<a href='javascript:;' onClick='navigate_to("sources.html")' class='button2off' title="Source settings"><span>Sources</span></a>
+				<a href='javascript:;' onClick='navigate_to("connections.html")' class='button2off' title="Connections"><span>Connections</span></a>
+				<a href='javascript:;' onClick='navigate_to("services.html")' class='button2off' title="Services settings"><span>Services</span></a>
+				<a href='javascript:;' onClick='navigate_to("management.html")' class='button2on' title="Diagnostics log and device management"><span>Management</span></a>
+			</div>
+			<div id='page'>
+				<div id='content'>
+					<h1 class="title">Diagnostic Log</h1>
+					<textarea rows="15" class="log" id="log_window" style="width:100%" readonly></textarea>
+					<table cellpadding="0">
+						<tr>
+							<td><button onClick="log_resources()">Resources</button></td>
+							<td><button onClick="copy_log()">Copy</button></td>
+							<td><button onClick="download_file('axium_logs.gzip')">Download Archived Logs</button></td>
+							<td><button onClick="clear_log()">Clear</button></td>
+						</tr>
+					</table>
+					<h1>Device Maintenance</h1>
+					<fieldset>
+						<legend>Backup and Restore</legend>
+						<div style='padding-bottom:1.2em;'>
+							Click the "Backup" button to create a backup configuration file:<br>
+							<button onclick="download_file('axium_amm_settings.bin')">Backup</button>
+						</div>
+						<div>
+							To restore settings, select a backup file and then click "Restore":<br>
+							<div>
+								<label class='file' for='restore_file'>Select a backup file</label>
+								<input type='file' name='restore_file' accept='.xml,.bin' id='restore_file' value='Restore' style='opacity:0;' onchange='file_select()'>
+							</div>
+							<div id='restore_button_div' style='display:none;'>
+								<button id='restore_button' onclick="upload_settings()">Restore</button>&nbsp;<span id='upload_status'></span>
+							</div>
+						</div>
+					</fieldset>
+					<fieldset>
+						<legend>Reset</legend>
+						<div style='padding-bottom:1.2em;'>
+							Click the "Restore Defaults" button to restore factory default settings:<br>
+							<button onclick="restore_defaults()">Restore Defaults</button>
+						</div>
+						<div>
+							Click the "Reboot" button to reboot the media manager:<br>
+							<button onclick="reboot()">Reboot</button>&nbsp;<span id='reboot_status' style='display:none;'>rebooting...</span>
+						</div>
+					</fieldset>
+				</div>
+				<div id="sidebar">
+					<ul>
+						<li>
+							<h2>Diagnostic Log</h2>
+							<p>
+								This log shows the media manager activity which can be useful for diagnosing some problems.
+							</p>
+						</li>
+						<li>
+							<h2>Device Maintenance</h2>
+							<p>
+								The backup and restore functions allow media manager settings to be saved and restored. This can be useful in
+								the event of a media manager being replaced.
+							</p>
+							<p class="no_border">
+								The restore defaults function resets all configuration settings back to the factory default settings.
+							</p>
+						</li>
+					</ul>
+				</div>
+				<p style="clear: both"></p>
+			</div>
+			<div id='footer'>
+				<p>&copy; Copyright 2011-<span id='copyrightYear'></span> <a href='http://axiumcontrol.com' target='_parent'>Audio Engineering Ltd.</a> All rights reserved.</p>
+			</div>
+		</div>
+	</body>
+</html>

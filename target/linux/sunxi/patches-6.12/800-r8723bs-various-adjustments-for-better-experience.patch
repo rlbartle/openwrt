@@ -1,0 +1,270 @@
+--- linux-6.12.74.orig/drivers/staging/rtl8723bs/hal/sdio_ops.c
++++ linux-6.12.74/drivers/staging/rtl8723bs/hal/sdio_ops.c
+@@ -929,8 +929,10 @@ void sd_int_dpc(struct adapter *adapter)
+ 					sd_rxhandler(adapter, recvbuf);
+ 				else {
+ 					alloc_fail_time++;
+-					if (alloc_fail_time >= 10)
++					if (alloc_fail_time >= 10) {
++						dvobj->driver_failed = 1;
+ 						break;
++					}
+ 				}
+ 				hal->SdioRxFIFOSize = 0;
+ 			} else
+--- linux-6.12.74.orig/drivers/staging/rtl8723bs/include/drv_types.h
++++ linux-6.12.74/drivers/staging/rtl8723bs/include/drv_types.h
+@@ -274,6 +274,7 @@ struct dvobj_priv {
+ 	struct mutex setch_mutex;
+ 	struct mutex setbw_mutex;
+ 
++	unsigned char driver_failed;
+ 	unsigned char oper_channel; /* saved channel info when call set_channel_bw */
+ 	unsigned char oper_bwmode;
+ 	unsigned char oper_ch_offset;/* PRIME_CHNL_OFFSET */
+--- linux-6.12.74.orig/drivers/staging/rtl8723bs/os_dep/sdio_intf.c
++++ linux-6.12.74/drivers/staging/rtl8723bs/os_dep/sdio_intf.c
+@@ -7,6 +7,8 @@
+ #include <drv_types.h>
+ #include <hal_btcoex.h>
+ #include <linux/jiffies.h>
++#include <linux/sysfs.h>
++#include <linux/kobject.h>
+ 
+ #ifndef dev_to_sdio_func
+ #define dev_to_sdio_func(d)     container_of(d, struct sdio_func, dev)
+@@ -27,6 +29,8 @@ static int rtw_drv_init(struct sdio_func
+ static void rtw_dev_remove(struct sdio_func *func);
+ static int rtw_sdio_resume(struct device *dev);
+ static int rtw_sdio_suspend(struct device *dev);
++static ssize_t driver_failed_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf);
++static struct kobj_attribute driver_failed_attr = __ATTR_RO(driver_failed);
+ 
+ static const struct dev_pm_ops rtw_sdio_pm_ops = {
+ 	.suspend	= rtw_sdio_suspend,
+@@ -370,9 +374,12 @@ static int rtw_drv_init(
+ 	if (!dvobj)
+ 		goto exit;
+ 
++	if (sysfs_create_file(&dvobj_to_dev(dvobj)->kobj, &driver_failed_attr.attr))
++		goto free_dvobj;
++
+ 	if1 = rtw_sdio_if1_init(dvobj, id);
+ 	if (!if1)
+-		goto free_dvobj;
++		goto remove_sysfs;
+ 
+ 	/* dev_alloc_name && register_netdev */
+ 	status = rtw_drv_register_netdev(if1);
+@@ -388,7 +395,9 @@ static int rtw_drv_init(
+ free_if1:
+ 	if (status != _SUCCESS && if1)
+ 		rtw_sdio_if1_deinit(if1);
+-
++remove_sysfs:
++	if (status != _SUCCESS)
++		sysfs_remove_file(&dvobj_to_dev(dvobj)->kobj, &driver_failed_attr.attr);
+ free_dvobj:
+ 	if (status != _SUCCESS)
+ 		sdio_dvobj_deinit(func);
+@@ -403,7 +412,10 @@ static void rtw_dev_remove(struct sdio_f
+ 
+ 	dvobj->processing_dev_remove = true;
+ 
++	sysfs_remove_file(&dvobj_to_dev(dvobj)->kobj, &driver_failed_attr.attr);
++
+ 	rtw_unregister_netdevs(dvobj);
++	rtw_ndev_notifier_unregister();
+ 
+ 	if (!padapter->bSurpriseRemoved) {
+ 		int err;
+@@ -482,6 +494,12 @@ static int rtw_sdio_resume(struct device
+ 	return ret;
+ }
+ 
++static ssize_t driver_failed_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
++{
++	struct dvobj_priv *dvobj = dev_get_drvdata(container_of(kobj, struct device, kobj));
++	return sprintf(buf, "%u", dvobj->driver_failed);
++}
++
+ static int __init rtw_drv_entry(void)
+ {
+ 	int ret;
+@@ -496,8 +514,6 @@ static int __init rtw_drv_entry(void)
+ static void __exit rtw_drv_halt(void)
+ {
+ 	sdio_unregister_driver(&rtl8723bs_sdio_driver);
+-
+-	rtw_ndev_notifier_unregister();
+ }
+ 
+ 
+--- linux-6.12.74.orig/drivers/staging/rtl8723bs/os_dep/os_intfs.c
++++ linux-6.12.74/drivers/staging/rtl8723bs/os_dep/os_intfs.c
+@@ -460,7 +460,7 @@ struct net_device *rtw_init_netdev(struc
+ 	else
+ 		pnetdev = rtw_alloc_etherdev(sizeof(struct adapter));
+ 
+-	pr_info("pnetdev = %p\n", pnetdev);
++	pr_debug("pnetdev = %p\n", pnetdev);
+ 	if (!pnetdev)
+ 		return NULL;
+ 
+--- linux-6.12.74.orig/drivers/mmc/host/sunxi-mmc.c
++++ linux-6.12.74/drivers/mmc/host/sunxi-mmc.c
+@@ -36,6 +36,9 @@
+ #include <linux/scatterlist.h>
+ #include <linux/slab.h>
+ #include <linux/spinlock.h>
++#include <linux/workqueue.h>
++#include <linux/sysfs.h>
++#include <linux/kobject.h>
+ 
+ /* register offset definitions */
+ #define SDXC_REG_GCTRL	(0x00) /* SMC Global Control Register */
+@@ -271,6 +274,7 @@ struct sunxi_mmc_host {
+ 	struct mmc_host	*mmc;
+ 	struct reset_control *reset;
+ 	const struct sunxi_mmc_cfg *cfg;
++	struct delayed_work work_item;
+ 
+ 	/* IO mapping base */
+ 	void __iomem	*reg_base;
+@@ -301,8 +305,42 @@ struct sunxi_mmc_host {
+ 
+ 	/* timings */
+ 	bool		use_new_timings;
++
++	u8 data_error;
+ };
+ 
++static ssize_t data_error_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
++{
++	struct mmc_host	*mmc = dev_get_drvdata(container_of(kobj, struct device, kobj));
++	struct sunxi_mmc_host *host = mmc_priv(mmc); //could reset data_error here and remove store func..
++	return sprintf(buf, "%u", host->data_error);
++}
++static ssize_t data_error_store(struct kobject *kobj, struct kobj_attribute *attr, const char *buf, size_t count)
++{
++	struct mmc_host	*mmc = dev_get_drvdata(container_of(kobj, struct device, kobj));
++	struct sunxi_mmc_host *host = mmc_priv(mmc);
++	host->data_error = 0;
++	return count;
++}
++static struct kobj_attribute data_error_attr = __ATTR_RW(data_error);
++
++static void data_error_work_handler(struct work_struct *work)
++{
++	struct device *device;
++	struct sunxi_mmc_host *host = container_of(container_of(work, struct delayed_work, work), struct sunxi_mmc_host, work_item);
++	device = bus_find_device_by_name(&sdio_bus_type, NULL, "mmc1:0001:1");
++	if (device) {
++		if (host->data_error == 1) {
++			device_release_driver(device);
++			host->data_error = 2;
++			cancel_delayed_work(&host->work_item);
++			schedule_delayed_work(&host->work_item, 30 * HZ);
++		} else {
++			(void)!device_attach(device);
++		}
++	}
++}
++
+ static int sunxi_mmc_reset_host(struct sunxi_mmc_host *host)
+ {
+ 	unsigned long expire = jiffies + msecs_to_jiffies(250);
+@@ -655,6 +693,12 @@ static irqreturn_t sunxi_mmc_handle_manu
+ 
+ 	mmc_request_done(host->mmc, mrq);
+ 
++	//Axium workaround/hack for when wifi driver doesn't work due to MMC errors.
++	if (host->data_error != 1) {
++		host->data_error = 1;
++		schedule_delayed_work(&host->work_item, 1 * HZ); //release in one second
++	}
++
+ 	return IRQ_HANDLED;
+ }
+ 
+@@ -1381,16 +1425,20 @@ static int sunxi_mmc_probe(struct platfo
+ 	host->mmc = mmc;
+ 	spin_lock_init(&host->lock);
+ 
++	INIT_DELAYED_WORK(&host->work_item, data_error_work_handler);
++	if (sysfs_create_file(&host->dev->kobj, &data_error_attr.attr))
++		goto error_free_host;
++
+ 	ret = sunxi_mmc_resource_request(host, pdev);
+ 	if (ret)
+-		goto error_free_host;
++		goto remove_sysfs;
+ 
+ 	host->sg_cpu = dma_alloc_coherent(&pdev->dev, PAGE_SIZE,
+ 					  &host->sg_dma, GFP_KERNEL);
+ 	if (!host->sg_cpu) {
+ 		dev_err(&pdev->dev, "Failed to allocate DMA descriptor mem\n");
+ 		ret = -ENOMEM;
+-		goto error_free_host;
++		goto remove_sysfs;
+ 	}
+ 
+ 	if (host->cfg->ccu_has_timings_switch) {
+@@ -1481,6 +1529,8 @@ static int sunxi_mmc_probe(struct platfo
+ 
+ error_free_dma:
+ 	dma_free_coherent(&pdev->dev, PAGE_SIZE, host->sg_cpu, host->sg_dma);
++remove_sysfs:
++	sysfs_remove_file(&host->dev->kobj, &data_error_attr.attr);
+ error_free_host:
+ 	mmc_free_host(mmc);
+ 	return ret;
+@@ -1491,6 +1541,11 @@ static void sunxi_mmc_remove(struct plat
+ 	struct mmc_host	*mmc = platform_get_drvdata(pdev);
+ 	struct sunxi_mmc_host *host = mmc_priv(mmc);
+ 
++	sysfs_remove_file(&host->dev->kobj, &data_error_attr.attr);
++	if (!host->data_error)
++		cancel_delayed_work_sync(&host->work_item);
++	else
++		cancel_delayed_work(&host->work_item);
+ 	mmc_remove_host(mmc);
+ 	pm_runtime_disable(&pdev->dev);
+ 	if (!pm_runtime_status_suspended(&pdev->dev)) {
+--- linux-6.12.74.orig/drivers/mmc/core/sdio_bus.c
++++ linux-6.12.74/drivers/mmc/core/sdio_bus.c
+@@ -244,7 +244,7 @@ static const struct dev_pm_ops sdio_bus_
+ 	)
+ };
+ 
+-static const struct bus_type sdio_bus_type = {
++const struct bus_type sdio_bus_type = {
+ 	.name		= "sdio",
+ 	.dev_groups	= sdio_dev_groups,
+ 	.match		= sdio_bus_match,
+@@ -253,6 +253,7 @@ static const struct bus_type sdio_bus_ty
+ 	.remove		= sdio_bus_remove,
+ 	.pm		= &sdio_bus_pm_ops,
+ };
++EXPORT_SYMBOL(sdio_bus_type);
+ 
+ int sdio_register_bus(void)
+ {
+--- linux-6.12.74.orig/include/linux/mmc/sdio.h
++++ linux-6.12.74/include/linux/mmc/sdio.h
+@@ -8,6 +8,8 @@
+ #ifndef LINUX_MMC_SDIO_H
+ #define LINUX_MMC_SDIO_H
+ 
++#include <linux/device/bus.h>
++
+ /* SDIO commands                         type  argument     response */
+ #define SD_IO_SEND_OP_COND          5 /* bcr  [23:0] OCR         R4  */
+ #define SD_IO_RW_DIRECT            52 /* ac   [31:0] See below   R5  */
+@@ -191,4 +193,6 @@
+ 
+ #define SDIO_FBR_BLKSIZE	0x10	/* block size (2 bytes) */
+ 
++extern const struct bus_type sdio_bus_type;
++
+ #endif /* LINUX_MMC_SDIO_H */

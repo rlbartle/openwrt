@@ -1,0 +1,8 @@
+%sudo   ALL=(ALL:ALL) ALL
+axium, %www-data ALL=(root) NOPASSWD:/usr/bin/_ax_timezone.sh *
+%www-data ALL=(root) NOPASSWD:/usr/bin/_ax_reload_settings.sh
+axium ALL=(root) NOPASSWD:/usr/bin/_ax_bluetooth_pairing.sh *
+axium, %www-data ALL=(root) NOPASSWD:/usr/bin/_ax_wifi.sh *
+%www-data ALL=(axium) NOPASSWD:/usr/bin/pkill -HUP *
+axium ALL=(root) NOPASSWD:/bin/mount -t cifs *
+axium ALL=(root) NOPASSWD:/bin/umount /usr/axium/cifs/*

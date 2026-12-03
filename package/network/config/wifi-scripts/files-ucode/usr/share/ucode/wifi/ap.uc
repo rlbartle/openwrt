@@ -9,6 +9,7 @@ import * as netifd from 'wifi.netifd';
 import * as iface from 'wifi.iface';
 
 function iface_setup(config) {
+	config.ssid ??= config.ssid2;
 	switch(config.fixup) {
 	case 'owe':
 		config.ignore_broadcast_ssid = true;

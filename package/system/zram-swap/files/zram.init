@@ -49,6 +49,7 @@ zram_getdev()
 	if [ "$(mount | grep $zdev)" ]; then
 		local idx=$(cat /sys/class/zram-control/hot_add)
 		zdev="$( zram_dev $idx )"
+		sleep 1
 	fi
 
 	echo $zdev

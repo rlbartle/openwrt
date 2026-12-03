@@ -909,7 +909,10 @@ dnsmasq_start()
 	local resolvfile resolvdir localuse=1
 
 	config_get_bool disabled "$cfg" disabled 0
-	[ "$disabled" -gt 0 ] && return 0
+	[ "$disabled" -gt 0 ] && {
+		stop_service
+		return 0
+	}
 
 	# reset list of DOMAINS, DNS servers and EXTRA mounts (for each dnsmasq instance)
 	DNS_SERVERS=""
@@ -1295,7 +1298,7 @@ dnsmasq_stop()
 	local noresolv resolvfile localuse=1
 
 	config_get_bool noresolv "$cfg" noresolv 0
-	config_get resolvfile "$cfg" "resolvfile"
+	config_get resolvfile "$cfg" resolvfile /tmp/resolv.conf.d/resolv.conf.auto
 
 	[ "$noresolv" = 0 ] && [ "$resolvfile" != "/tmp/resolv.conf.d/resolv.conf.auto" ] && localuse=0
 	config_get_bool localuse "$cfg" localuse "$localuse"

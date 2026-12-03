@@ -1,0 +1,82 @@
+--- curl-8.19.0.orig/lib/file.c
++++ curl-8.19.0/lib/file.c
+@@ -195,7 +195,7 @@ static CURLcode file_connect(struct Curl
+       return CURLE_URL_MALFORMAT;
+     }
+ 
+-  fd = curlx_open(actual_path, O_RDONLY | CURL_O_BINARY);
++  fd = curlx_open(actual_path, O_RDONLY | CURL_O_BINARY | O_CLOEXEC);
+   file->path = actual_path;
+ #else
+   if(memchr(real_path, 0, real_path_len)) {
+@@ -228,7 +228,7 @@ static CURLcode file_connect(struct Curl
+     }
+   }
+ #else
+-  fd = curlx_open(real_path, O_RDONLY);
++  fd = curlx_open(real_path, O_RDONLY | O_CLOEXEC);
+   file->path = real_path;
+ #endif
+ #endif
+--- curl-8.19.0.orig/lib/if2ip.c
++++ curl-8.19.0/lib/if2ip.c
+@@ -50,6 +50,9 @@
+ #ifdef __VMS
+ #  include <inet.h>
+ #endif
++#ifdef HAVE_FCNTL
++#include <fcntl.h>
++#endif
+ 
+ #include "curlx/inet_ntop.h"
+ #include "if2ip.h"
+@@ -202,7 +205,7 @@ if2ip_result_t Curl_if2ip(int af,
+   if(len >= sizeof(req.ifr_name))
+     return IF2IP_NOT_FOUND;
+ 
+-  dummy = CURL_SOCKET(AF_INET, SOCK_STREAM, 0);
++  dummy = CURL_SOCKET(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
+   if(dummy == CURL_SOCKET_BAD)
+     return IF2IP_NOT_FOUND;
+ 
+--- curl-8.19.0.orig/lib/hostip.c
++++ curl-8.19.0/lib/hostip.c
+@@ -39,6 +39,9 @@
+ #include <in.h>
+ #include <inet.h>
+ #endif
++#ifdef HAVE_FCNTL
++#include <fcntl.h>
++#endif
+ 
+ #include <setjmp.h>  /* for sigjmp_buf, sigsetjmp() */
+ #include <signal.h>
+@@ -752,7 +755,7 @@ static struct Curl_addrinfo *get_localho
+ CURLcode Curl_probeipv6(struct Curl_multi *multi)
+ {
+   /* probe to see if we have a working IPv6 stack */
+-  curl_socket_t s = CURL_SOCKET(PF_INET6, SOCK_DGRAM, 0);
++  curl_socket_t s = CURL_SOCKET(PF_INET6, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+   multi->ipv6_works = FALSE;
+   if(s == CURL_SOCKET_BAD) {
+     if(SOCKERRNO == SOCKENOMEM)
+--- curl-8.19.0.orig/lib/socketpair.c
++++ curl-8.19.0/lib/socketpair.c
+@@ -155,7 +155,7 @@ static int wakeup_inet(curl_socket_t soc
+   int reuse = 1;
+   struct pollfd pfd[1];
+ 
+-  listener = CURL_SOCKET(AF_INET, SOCK_STREAM, IPPROTO_TCP);
++  listener = CURL_SOCKET(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, IPPROTO_TCP);
+   if(listener == CURL_SOCKET_BAD)
+     return -1;
+ 
+@@ -189,7 +189,7 @@ static int wakeup_inet(curl_socket_t soc
+     goto error;
+   if(listen(listener, 1) == -1)
+     goto error;
+-  socks[0] = CURL_SOCKET(AF_INET, SOCK_STREAM, 0);
++  socks[0] = CURL_SOCKET(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
+   if(socks[0] == CURL_SOCKET_BAD)
+     goto error;
+   if(connect(socks[0], &a.addr, sizeof(a.inaddr)) == -1)

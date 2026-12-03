@@ -34,20 +34,24 @@ endef
 TARGET_DEVICES += friendlyarm_nanopi-m1-plus
 
 define Device/friendlyarm_nanopi-neo
-  $(call Device/FitImageGzip)
+  $(call Device/FitImageNone)
   DEVICE_VENDOR := FriendlyARM
   DEVICE_MODEL := NanoPi NEO
   SOC := sun8i-h3
+  SUNXI_DTS = $$(SUNXI_DTS_DIR)$$(SOC)-nanopi-neo
+  KERNEL := kernel-bin | fit none $$(DTS_DIR)/$$(SUNXI_DTS).dtb
 endef
 TARGET_DEVICES += friendlyarm_nanopi-neo
 
 define Device/friendlyarm_nanopi-neo-air
-  $(call Device/FitImageGzip)
+  $(call Device/FitImageNone)
   DEVICE_VENDOR := FriendlyARM
   DEVICE_MODEL := NanoPi NEO Air
   DEVICE_PACKAGES := kmod-leds-gpio kmod-brcmfmac \
 	brcmfmac-firmware-43430a0-sdio wpad-basic-mbedtls
   SOC := sun8i-h3
+  SUNXI_DTS = $$(SUNXI_DTS_DIR)$$(SOC)-nanopi-neo-air
+  KERNEL := kernel-bin | fit none $$(DTS_DIR)/$$(SUNXI_DTS).dtb
 endef
 TARGET_DEVICES += friendlyarm_nanopi-neo-air
 
@@ -314,3 +318,103 @@ define Device/xunlong_orangepi-2
   SOC := sun8i-h3
 endef
 TARGET_DEVICES += xunlong_orangepi-2
+
+ifeq ($(CONFIG_SUN8I_V3S_SPINAND_OPTIONS),y)
+
+define Default/V3S-SPI-NAND
+  SOC := sun8i-v3s
+  KERNEL := kernel-bin | fit none $$(DTS_DIR)/$$(SUNXI_DTS).dtb | sunxi-kernelubifs
+  IMAGES := boot.img.gz sys.img.gz
+
+  MKUBIFS_OPTS := -F -m $(CONFIG_SUNXI_SPINAND_PAGESIZE) -e $(shell echo $$(($(CONFIG_SUNXI_SPINAND_BLOCKSIZE) - (($(CONFIG_SUNXI_SPINAND_PAGESIZE)/1024)*2))))KiB -c $(shell echo $$(($(CONFIG_TARGET_ROOTFS_PARTSIZE) * 1024 / ($(CONFIG_SUNXI_SPINAND_BLOCKSIZE) - (($(CONFIG_SUNXI_SPINAND_PAGESIZE)/1024)*2)))))
+  UBINIZE_OPTS := -vv
+
+  BLOCKSIZE := $(CONFIG_SUNXI_SPINAND_BLOCKSIZE)KiB
+  PAGESIZE := $(CONFIG_SUNXI_SPINAND_PAGESIZE)
+  SUBPAGESIZE := $(CONFIG_SUNXI_SPINAND_PAGESIZE)
+  VID_HDR_OFFSET := $(CONFIG_SUNXI_SPINAND_PAGESIZE)
+  IMAGE_SIZE := $(CONFIG_TARGET_ROOTFS_PARTSIZE)m
+  KERNEL_IN_UBI := 1
+  # Disabled so because wasteful having a volume just for environment. UBI also has minimum requirement of 17 LEBs for every volume.
+  #  UBOOTENV_IN_UBI := 1
+  IMAGE/boot.img.gz := sunxi-spinandboot | pad-to $$(CONFIG_SUN8I_V3S_OFFSET_UBI) | gzip
+  IMAGE/sys.img.gz := append-ubi | gzip
+endef
+
+define Device/licheepi-zero
+  DEVICE_NAME := licheepi-zero-spinand
+  DEVICE_VENDOR := LicheePi
+  DEVICE_MODEL := Zero
+  DEVICE_PACKAGES:=kmod-rtl8723bs rtl8723bu-firmware
+  SUPPORTED_DEVICES += licheepi,licheepi-zero
+  SUNXI_DTS = $$(SUNXI_DTS_DIR)sun8i-v3s-licheepi-zero
+  $(Default/V3S-SPI-NAND)
+endef
+TARGET_DEVICES += licheepi-zero
+
+define Device/ax255-media-manager
+  DEVICE_VENDOR := Axium
+  DEVICE_MODEL := AX-255 MediaManager
+  SUPPORTED_DEVICES += axium,internal-amm
+  SUNXI_DTS = $$(SUNXI_DTS_DIR)sun8i-v3s-ax255-media-manager
+  $(Default/V3S-SPI-NAND)
+endef
+TARGET_DEVICES += ax255-media-manager
+
+define Device/za55-media-manager
+  DEVICE_VENDOR := Axium
+  DEVICE_MODEL := ZA55 MediaManager
+  SUPPORTED_DEVICES += axium,internal-amm
+  SUNXI_DTS = $$(SUNXI_DTS_DIR)sun8i-v3s-za55-media-manager
+  $(Default/V3S-SPI-NAND)
+endef
+TARGET_DEVICES += za55-media-manager
+
+else
+
+define Device/licheepi-zero
+  $(call Device/FitImageNone)
+  DEVICE_VENDOR := LicheePi
+  DEVICE_MODEL := Zero
+  DEVICE_PACKAGES:=kmod-rtl8723bs rtl8723bu-firmware
+  SOC := sun8i-v3s
+  SUPPORTED_DEVICES += licheepi,licheepi-zero
+endef
+TARGET_DEVICES += licheepi-zero
+
+define Device/ax255-media-manager
+  $(call Device/FitImageNone)
+  DEVICE_VENDOR := Axium
+  DEVICE_MODEL := AX-255 MediaManager
+#   DEVICE_PACKAGES := kmod-leds-gpio
+#   SOC := sun8i-h3
+  SOC := sun8i-v3s
+  SUPPORTED_DEVICES += axium,internal-amm
+  SUNXI_DTS = $$(SUNXI_DTS_DIR)$$(SOC)-ax255-media-manager
+  KERNEL := kernel-bin | fit none $$(DTS_DIR)/$$(SUNXI_DTS).dtb
+endef
+TARGET_DEVICES += ax255-media-manager
+
+define Device/za55-media-manager
+  $(call Device/FitImageNone)
+  DEVICE_VENDOR := Axium
+  DEVICE_MODEL := ZA55 MediaManager
+  SOC := sun8i-v3s
+  SUPPORTED_DEVICES += axium,internal-amm
+  SUNXI_DTS = $$(SUNXI_DTS_DIR)$$(SOC)-za55-media-manager
+  KERNEL := kernel-bin | fit none $$(DTS_DIR)/$$(SUNXI_DTS).dtb
+endef
+TARGET_DEVICES += za55-media-manager
+
+endif
+
+define Device/ax1255-media-manager
+  $(call Device/FitImageNone)
+  DEVICE_VENDOR := Axium
+  DEVICE_MODEL := AX-1255 MediaManager
+  SOC := sun8i-h3
+  SUPPORTED_DEVICES += axium,internal-amm
+  SUNXI_DTS = $$(SUNXI_DTS_DIR)$$(SOC)-ax1255-media-manager
+  KERNEL := kernel-bin | fit none $$(DTS_DIR)/$$(SUNXI_DTS).dtb
+endef
+TARGET_DEVICES += ax1255-media-manager

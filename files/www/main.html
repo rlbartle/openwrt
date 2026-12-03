@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width">
+		<title>Axium Zones</title>
+		<link rel="stylesheet" type="text/css" href="button.css">
+		<link rel="stylesheet" type="text/css" href="style.css">
+		<script type="text/javascript" src="/jquery-1.7.2.min.js"></script>
+		<script type="text/javascript" src="/axium_devices.js"></script>
+		<script type="text/javascript" src="axium_core.js"></script>
+		<script type="text/javascript" src="main.js"></script>
+		<style>
+			div.zone_grid {
+				display: grid;
+				grid-template-columns: 160px 160px 160px 160px;	/* Note max-content does not work in older Safari versions so fixed pixel sizes are specified. */
+			}
+			div.source_grid {
+				display: grid;
+				grid-template-columns: 172px 172px 172px 172px;
+			}
+			div.preset_grid {
+				display: grid;
+				grid-template-columns: 172px 172px 172px 172px;
+			}
+		</style>
+	</head>
+	<body onload="load()" onpageshow="pageshow()" onpagehide="pagehide()">
+		<noscript>
+			<p>
+				<strong>Javascript must be enabled for this application.</strong>
+			</p>
+		</noscript>
+		<div id='wrapper'>
+			<div class="left_align" id="zone_header" style="display:none"><h1>Zones</h1></div>
+			<div id="zone_grid" class="zone_grid"></div>
+			<div class="left_align" id="source_header" style="display:none"><h1>Sources</h1></div>
+			<div id="source_grid" class="source_grid"></div>
+			<div class="left_align" id="preset_header" style="display:none"><h1>Presets</h1></div>
+			<div id="preset_grid" class="preset_grid"></div>
+			<p id="sessionStorage_warning_ios" style="display:none">
+				<strong>Session storage must be enabled for this application. Please make sure <a href='http://support.apple.com/kb/HT1677'>&quot;Private Browsing&quot;</a> is turned off.</strong>
+			</p>
+			<p id="sessionStorage_warning_generic" style="display:none">
+				<strong>Session storage must be enabled for this application. Please make sure &quot;Private Browsing&quot; or equivalent mode for your browser is turned off.</strong>
+			</p>
+			<div id='footer'>
+				<p>&copy; Copyright 2011-<span id='copyrightYear'></span> <a href='http://axiumcontrol.com' target='_parent'>Audio Engineering Ltd.</a> All rights reserved.</p>
+			</div>
+		</div>
+	</body>
+</html>

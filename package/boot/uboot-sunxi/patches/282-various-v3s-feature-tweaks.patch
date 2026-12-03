@@ -1,0 +1,63 @@
+--- u-boot-2025.01.orig/drivers/clk/sunxi/clk_v3s.c
++++ u-boot-2025.01/drivers/clk/sunxi/clk_v3s.c
+@@ -19,6 +19,8 @@ static struct ccu_clk_gate v3s_gates[] =
+ 	[CLK_BUS_EMAC]		= GATE(0x060, BIT(17)),
+ 	[CLK_BUS_SPI0]		= GATE(0x060, BIT(20)),
+ 	[CLK_BUS_OTG]		= GATE(0x060, BIT(24)),
++	[CLK_BUS_EHCI0]		= GATE(0x060, BIT(26)),
++	[CLK_BUS_OHCI0]		= GATE(0x060, BIT(29)),
+ 
+ 	[CLK_BUS_TCON0]		= GATE(0x064, BIT(4)),
+ 	[CLK_BUS_DE]		= GATE(0x064, BIT(12)),
+@@ -36,6 +38,7 @@ static struct ccu_clk_gate v3s_gates[] =
+ 	[CLK_SPI0]		= GATE(0x0a0, BIT(31)),
+ 
+ 	[CLK_USB_PHY0]          = GATE(0x0cc, BIT(8)),
++	[CLK_USB_OHCI0]         = GATE(0x0cc, BIT(16)),
+ 
+ 	[CLK_DE]		= GATE(0x104, BIT(31)),
+ 	[CLK_TCON0]		= GATE(0x118, BIT(31)),
+@@ -50,6 +53,8 @@ static struct ccu_reset v3s_resets[] = {
+ 	[RST_BUS_EMAC]		= RESET(0x2c0, BIT(17)),
+ 	[RST_BUS_SPI0]		= RESET(0x2c0, BIT(20)),
+ 	[RST_BUS_OTG]		= RESET(0x2c0, BIT(24)),
++	[RST_BUS_EHCI0]		= RESET(0x2c0, BIT(26)),
++	[RST_BUS_OHCI0]		= RESET(0x2c0, BIT(29)),
+ 
+ 	[RST_BUS_TCON0]		= RESET(0x2c4, BIT(4)),
+ 	[RST_BUS_DE]		= RESET(0x2c4, BIT(12)),
+--- u-boot-2025.01.orig/drivers/net/sun8i_emac.c
++++ u-boot-2025.01/drivers/net/sun8i_emac.c
+@@ -290,7 +290,7 @@ static void sun8i_adjust_link(struct ema
+ static u32 sun8i_emac_set_syscon_ephy(struct emac_eth_dev *priv, u32 reg)
+ {
+ 	if (priv->use_internal_phy) {
+-		/* H3 based SoC's that has an Internal 100MBit PHY
++		/* H3 and V3s based SoC's that has an Internal 100MBit PHY
+ 		 * needs to be configured and powered up before use
+ 		*/
+ 		reg &= ~H3_EPHY_DEFAULT_MASK;
+@@ -443,7 +443,7 @@ static int sun8i_emac_eth_start(struct u
+ 	/* Soft reset MAC */
+ 	writel(EMAC_CTL1_SOFT_RST, priv->mac_reg + EMAC_CTL1);
+ 	ret = wait_for_bit_le32(priv->mac_reg + EMAC_CTL1,
+-				EMAC_CTL1_SOFT_RST, false, 10, true);
++				EMAC_CTL1_SOFT_RST, false, 500, true);
+ 	if (ret) {
+ 		printf("%s: Timeout\n", __func__);
+ 		return ret;
+--- u-boot-2025.01.orig/include/configs/sunxi-common.h
++++ u-boot-2025.01/include/configs/sunxi-common.h
+@@ -55,8 +55,12 @@
+ #endif
+ 
+ #define CFG_SYS_INIT_RAM_ADDR	CONFIG_SUNXI_SRAM_ADDRESS
++#ifdef CONFIG_MACH_SUN8I_V3S
++#define CFG_SYS_INIT_RAM_SIZE	0xefff /* ~60 KiB */
++#else
+ /* FIXME: this may be larger on some SoCs */
+ #define CFG_SYS_INIT_RAM_SIZE	0x8000 /* 32 KiB */
++#endif
+ 
+ #define PHYS_SDRAM_0			CFG_SYS_SDRAM_BASE
+ #define PHYS_SDRAM_0_SIZE		0x80000000 /* 2 GiB */

@@ -1,0 +1,17 @@
+# This script is sourced by udhcpc's dhcp.script at every DHCP event.
+
+# $1            - What action the script should perform
+# $INTERFACE    - The interface this was obtained on
+# $ip           - The obtained IP
+# $subnet       - The assigned subnet mask
+# $router       - A list of routers
+# $dns          - A list of DNS server
+# $hostname     - The assigned hostname
+# $domain       - The domain name of the network
+# $broadcast    - The broadcast address for this network
+# $lease        - The lease time, in seconds
+# $dhcptype     - DHCP message type (safely ignored)
+# $serverid     - The IP of the server
+# $message      - Reason for a DHCPNAK
+
+logger -t axium-netifd-dhcpc "Action: ${1} Interface: ${INTERFACE} IP: ${ip}"

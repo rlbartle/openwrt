@@ -1,0 +1,21 @@
+--- a/Makefile
++++ b/Makefile
+@@ -16,7 +16,7 @@ CFLAGS := ${CFLAGS} -Werror -Wall -Wextr
+ 
+ OBJS = $(patsubst %.c,%.o,$(wildcard src/*.c))
+ 
+-all: ndppd ndppd.8.gz ndppd.conf.5.gz
++all: ndppd
+ 
+ install: all
+ 	mkdir -p ${SBINDIR} ${MANDIR} ${MANDIR}/man8 ${MANDIR}/man5
+@@ -25,9 +25,6 @@ install: all
+ 	cp ndppd.8.gz ${MANDIR}/man8
+ 	cp ndppd.conf.5.gz ${MANDIR}/man5
+ 
+-%.gz: %.adoc
+-	${ASCIIDOCTOR} -b manpage $< -o - | ${GZIP} > $@
+-
+ ndppd: ${OBJS}
+ 	${CC} -o ndppd ${LDFLAGS} ${OBJS} ${LIBS}
+ 

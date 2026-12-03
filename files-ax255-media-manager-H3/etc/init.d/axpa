@@ -1,0 +1,32 @@
+#!/bin/sh /etc/rc.common
+# Copyright (C) 2006 OpenWrt.org
+START=81
+STOP=62
+USE_PROCD=1
+
+boot() {
+	# if not AP mode, then ensure all wireless options are properly disabled.
+	/usr/sbin/iw reg set NZ
+	[ $(/sbin/uci get wireless.access_point_radio0.disabled) -eq 1 ] && {
+		/usr/bin/_ax_wifi.sh -d
+	}
+	# ensure all network interfaces are in the up state.
+	for interface in $(ls /sys/class/net); do /sbin/ifconfig "$interface" up; done
+	# continue normally..
+	start
+}
+
+start_service() {
+	# # Bad condition of interface can be detected:
+	# ip link show dev wlan0 | grep UP || {
+	# 	# iface not up
+	# 	ifconfig wlan0 up
+	# }
+
+	procd_open_instance
+	procd_set_param command /home/axium/projects/AXPAService
+	procd_set_param respawn 3600 5 0
+	procd_set_param term_timeout 10
+# 	procd_set_param pidfile /var/run/axpaservice.pid
+	procd_close_instance
+}

@@ -1,0 +1,13 @@
+--- a/net/wireless/reg.c
++++ b/net/wireless/reg.c
+@@ -65,6 +65,10 @@
+ #include "rdev-ops.h"
+ #include "nl80211.h"
+ 
++#ifdef CONFIG_CFG80211_REQUIRE_SIGNED_REGDB
++#undef CONFIG_CFG80211_REQUIRE_SIGNED_REGDB
++#endif
++
+ /*
+  * Grace period we give before making sure all current interfaces reside on
+  * channels allowed by the current regulatory domain.

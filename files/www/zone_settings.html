@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width">
+		<title>Settings</title>
+		<link rel="stylesheet" type="text/css" href="button.css">
+		<link rel="stylesheet" type="text/css" href="style.css">
+		<script type="text/javascript" src="axium_core.js"></script>
+		<script type="text/javascript" src="axium_devices.js"></script>
+		<script type="text/javascript" src="zone_settings.js"></script>
+
+<!--[if lte IE 6]>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="ie.css">
+<![endif]-->
+
+	</head>
+	<body id="body_id" onload="load()" onpageshow="pageshow()" onpagehide="pagehide()">
+		<div id='wrapper'>
+			<div id="zone_name"><h1>&nbsp;</h1></div>
+			<div id="settings_div">
+				<fieldset id="settings_controls">
+					<a title="Back" class="button3off" style="float:right" href="javascript:;" onClick="navigate_to('/control.html')">
+						<img class="backicon" src="images/back.png" alt="Back"></a>
+					<table>
+						<tr>
+							<th id="low_pass_header" style="display:none;">Low-Pass Cutoff<br>Frequency</th>
+							<th id="bass_header" colspan="2">Bass</th>
+							<th id="treble_header" colspan="2">Treble</th>
+							<th colspan="2">Maximum<br>Volume</th>
+							<th colspan="2">Gain</th>
+							<th colspan="2">Power On<br>Volume</th>
+							<th id="vol_offset_header" colspan="2" style="display:none;">Preamp volume<br>offset</th>
+						</tr>
+						<tr>
+							<td rowspan="2" id="low_pass_controls" style="display:none;padding-right:1em;">
+								<div class="vert">
+									<a title="80 Hz" id="button_low_pass_80" class="buttonled2off" href="javascript:;" onClick="set_low_pass_filter_80()"><span>80Hz</span></a></div>
+								<div class="vert">
+									<a title="120 Hz" id="button_low_pass_120" class="buttonled2off" href="javascript:;" onClick="set_low_pass_filter_120()"><span>120Hz</span></a></div>
+								<div class="vert">
+									<a title="180 Hz" id="button_low_pass_180" class="buttonled2off" href="javascript:;" onClick="set_low_pass_filter_180()"><span>180Hz</span></a></div>
+								<div class="vert">
+									<a title="240 Hz" id="button_low_pass_240" class="buttonled2off" href="javascript:;" onClick="set_low_pass_filter_240()"><span>240Hz</span></a></div>
+							</td>
+							<td id="bass_slider">
+								<div id="bass_slider_wrapper" class="vert_slider_wrapper">
+									<input name="bass_slider_input" id="bass_slider_input" type="range" value="0" min="-12" max="12" step="2" oninput="SliderManager.update_bass()" />
+								</div>
+							</td>
+							<td class="settings_controls" id="bass_controls">
+								<div class="vert"><a title="Increase bass" id="bass_up" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spinup.png" alt="Increase bass"></a></div>
+								<div class="vert"><a title="Decrease bass" id="bass_down" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spindown.png" alt="Decrease bass"></a></div>
+							</td>
+							<td id="treble_slider">
+								<div id="treble_slider_wrapper" class="vert_slider_wrapper">
+									<input name="treble_slider_input" id="treble_slider_input" type="range" value="0" min="-12" max="12" step="2" oninput="SliderManager.update_treble()" />
+								</div>
+							</td>
+							<td class="settings_controls" id="treble_controls">
+								<div class="vert"><a title="Increase treble" id="treble_up" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spinup.png" alt="Increase treble"></a></div>
+								<div class="vert"><a title="Decrease treble" id="treble_down" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spindown.png" alt="Decrease treble"></a></div>
+							</td>
+							<td id="maxvol_controls">
+								<div id="maxvol_slider_wrapper" class="vert_slider_wrapper">
+									<input name="maxvol_slider_input" id="maxvol_slider_input" type="range" value="0" min="0" max="160" step="4" oninput="SliderManager.update_maxvol()" />
+								</div>
+							</td>
+							<td class="settings_controls">
+								<div class="vert"><a title="Increase maximum volume" id="maxvol_up" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spinup.png" alt="Increase maximum volume"></a></div>
+								<div class="vert"><a title="Decrease maximum volume" id="maxvol_down" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spindown.png" alt="Decrease maximum volume"></a></div>
+							</td>
+							<td id="gain_controls">
+								<div id="gain_slider_wrapper" class="vert_slider_wrapper">
+									<input name="gain_slider_input" id="gain_slider_input" type="range" value="0" min="-12" max="12" step="2" oninput="SliderManager.update_gain()" />
+								</div>
+							</td>
+							<td class="settings_controls">
+								<div class="vert"><a title="Increase gain" id="gain_up" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spinup.png" alt="Increase gain"></a></div>
+								<div class="vert"><a title="Decrease gain" id="gain_down" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spindown.png" alt="Decrease gain"></a></div>
+							</td>
+							<td id="power_on_vol_controls">
+								<div id="power_on_vol_slider_wrapper" class="vert_slider_wrapper">
+									<input name="power_on_vol_slider_input" id="power_on_vol_slider_input" type="range" value="-4" min="-4" max="160" step="4" oninput="SliderManager.update_power_on_vol()" />
+								</div>
+							</td>
+							<td class="settings_controls">
+								<div class="vert"><a title="Increase power on volume / Enable power on volume" id="power_on_vol_up" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spinup.png" alt="Increase power on volume"></a></div>
+								<div class="vert"><a title="Decrease power on volume / Disable power on volume" id="power_on_vol_down" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spindown.png" alt="Decrease power on volume"></a></div>
+							</td>
+							<td id="vol_offset_controls" style="display:none;">
+								<div id="vol_offset_slider_wrapper" class="vert_slider_wrapper">
+									<input name="vol_offset_slider_input" id="vol_offset_slider_input" type="range" value="0" min="-80" max="80" step="4" oninput="SliderManager.update_vol_offset()" />
+								</div>
+							</td>
+							<td class="settings_controls" id="vol_offset_controls2" style="display:none;">
+								<div class="vert"><a title="Increase volume offset" id="vol_offset_up" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spinup.png" alt="Increase volume offset"></a></div>
+								<div class="vert"><a title="Decrease volume offset" id="vol_offset_down" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spindown.png" alt="Decrease volume offset"></a></div>
+							</td>
+						</tr>
+						<tr>
+							<td colspan="2" id="bass_readout_cell"><span id="bass_readout" class="readout">&nbsp;</span></td>
+							<td colspan="2" id="treble_readout_cell"><span id="treble_readout" class="readout">&nbsp;</span></td>
+							<td colspan="2"><span id="maxvol_readout" class="readout">&nbsp;</span></td>
+							<td colspan="2"><span id="gain_readout" class="readout">&nbsp;</span></td>
+							<td colspan="2"><span id="power_on_vol_readout" class="readout">&nbsp;</span></td>
+							<td colspan="2" id="vol_offset_readout_cell" style="display:none;"><span id="vol_offset_readout" class="readout">&nbsp;</span></td>
+						</tr>
+						<tr>
+							<td colspan="4" valign="top">
+								<div class="vert">
+									<a title="EQ" id="eq" href="javascript:;" onClick="navigate_to('/eq.html')" class="buttonled2off" style="display:none;"><span>EQ</span></a></div>
+								<div class="vert">
+									<a title="Toggle low-pass filter enable" id="button_low_pass_enable" class="buttonled2off" style="display:none" href="javascript:;" onClick="toggle_low_pass_filter_enable()"><span>Low-pass</span></a></div>
+								<div class="vert">
+									<a title="Toggle loudness" id="button_loudness" class="buttonled2off" href="javascript:;" onClick="toggle_loudness()"><span>Loudness</span></a></div>
+								<div class="vert">
+									<a title="Toggle mono" id="button_mono" class="buttonled2off" href="javascript:;" onClick="toggle_mono()"><span>Mono</span></a></div>
+							</td>
+							<td colspan="6">
+								<table>
+									<tr>
+										<th>Balance</th>
+									</tr>
+									<tr>
+										<td align="center">
+											<div id="balance_slider_wrapper" class="horiz_slider_wrapper">
+												<input name="balance_slider_input" id="balance_slider_input" type="range" value="0" min="-20" max="20" step="1" oninput="SliderManager.update_balance()" />
+											</div>
+										</td>
+									</tr>
+									<tr>
+										<td align="center">
+											<span id="balance_readout" class="readout">&nbsp;</span>
+										</td>
+									</tr>
+									<tr>
+										<td align="center">
+											<div class="balance">
+												<a title="Balance left" id="bal_left" class="button4off" style="display:inline" href="javascript:;">
+													<img id="bal_left_icon" class="btn4icon" src="images/spinleft.png" alt="Balance left"></a>
+												<a title="Balance right" id="bal_right" class="button4off" style="display:inline" href="javascript:;">
+													<img id="bal_right_icon" class="btn4icon" src="images/spinright.png" alt="Balance right"></a>
+											</div>
+										</td>
+									</tr>
+								</table>
+							</td>
+						</tr>
+					</table>
+				</fieldset>
+				<fieldset id='delay_controls'>
+					<legend>Delays</legend>
+					<table id="delay_table">
+						<tr>
+							<th id="delay_header_s0" colspan="2">S1</th>
+							<th id="delay_header_s1" colspan="2">S2</th>
+							<th id="delay_header_s2" colspan="2">S3</th>
+							<th id="delay_header_s3" colspan="2">S4</th>
+							<th id="delay_header_s4" colspan="2">S5</th>
+							<th id="delay_header_s5" colspan="2">S6</th>
+						</tr>
+						<tr>
+							<td id="delay_slider_s0">
+								<div id="delay_slider_wrapper_s0" class="vert_slider_wrapper">
+									<input name="delay_slider_input_s0" id="delay_slider_input_s0" type="range" value="0"
+										min="0" max="120" step="1" oninput="SliderManager.update_delay_s0()" />
+								</div>
+							</td>
+							<td class="delay_controls" id="delay_controls_s0">
+								<div class="vert"><a title="Increase delay" id="delay_up_s0" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spinup.png" alt="Increase delay"></a></div>
+								<div class="vert"><a title="Decrease delay" id="delay_down_s0" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spindown.png" alt="Decrease delay"></a></div>
+							</td>
+							<td id="delay_slider_s1">
+								<div id="delay_slider_wrapper_s1" class="vert_slider_wrapper">
+									<input name="delay_slider_input_s1" id="delay_slider_input_s1" type="range" value="0"
+										min="0" max="120" step="1" oninput="SliderManager.update_delay_s1()" />
+								</div>
+							</td>
+							<td class="delay_controls" id="delay_controls_s1">
+								<div class="vert"><a title="Increase delay" id="delay_up_s1" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spinup.png" alt="Increase delay"></a></div>
+								<div class="vert"><a title="Decrease delay" id="delay_down_s1" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spindown.png" alt="Decrease delay"></a></div>
+							</td>
+							<td id="delay_slider_s2">
+								<div id="delay_slider_wrapper_s2" class="vert_slider_wrapper">
+									<input name="delay_slider_input_s2" id="delay_slider_input_s2" type="range" value="0"
+										min="0" max="120" step="1" oninput="SliderManager.update_delay_s2()" />
+								</div>
+							</td>
+							<td class="delay_controls" id="delay_controls_s2">
+								<div class="vert"><a title="Increase delay" id="delay_up_s2" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spinup.png" alt="Increase delay"></a></div>
+								<div class="vert"><a title="Decrease delay" id="delay_down_s2" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spindown.png" alt="Decrease delay"></a></div>
+							</td>
+							<td id="delay_slider_s3">
+								<div id="delay_slider_wrapper_s3" class="vert_slider_wrapper">
+									<input name="delay_slider_input_s3" id="delay_slider_input_s3" type="range" value="0"
+										min="0" max="120" step="1" oninput="SliderManager.update_delay_s3()" />
+								</div>
+							</td>
+							<td class="delay_controls" id="delay_controls_s3">
+								<div class="vert"><a title="Increase delay" id="delay_up_s3" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spinup.png" alt="Increase delay"></a></div>
+								<div class="vert"><a title="Decrease delay" id="delay_down_s3" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spindown.png" alt="Decrease delay"></a></div>
+							</td>
+							<td id="delay_slider_s4">
+								<div id="delay_slider_wrapper_s4" class="vert_slider_wrapper">
+									<input name="delay_slider_input_s4" id="delay_slider_input_s4" type="range" value="0"
+										min="0" max="120" step="1" oninput="SliderManager.update_delay_s4()" />
+								</div>
+							</td>
+							<td class="delay_controls" id="delay_controls_s4">
+								<div class="vert"><a title="Increase delay" id="delay_up_s4" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spinup.png" alt="Increase delay"></a></div>
+								<div class="vert"><a title="Decrease delay" id="delay_down_s4" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spindown.png" alt="Decrease delay"></a></div>
+							</td>
+							<td id="delay_slider_s5">
+								<div id="delay_slider_wrapper_s5" class="vert_slider_wrapper">
+									<input name="delay_slider_input_s5" id="delay_slider_input_s5" type="range" value="0"
+										min="0" max="120" step="1" oninput="SliderManager.update_delay_s5()" />
+								</div>
+							</td>
+							<td class="delay_controls" id="delay_controls_s5">
+								<div class="vert"><a title="Increase delay" id="delay_up_s5" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spinup.png" alt="Increase delay"></a></div>
+								<div class="vert"><a title="Decrease delay" id="delay_down_s5" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spindown.png" alt="Decrease delay"></a></div>
+							</td>
+						</tr>
+						<tr>
+							<td id="delay_readout_cell_s0" colspan="2"><span id="delay_readout_s0" class="readout">&nbsp;</span></td>
+							<td id="delay_readout_cell_s1" colspan="2"><span id="delay_readout_s1" class="readout">&nbsp;</span></td>
+							<td id="delay_readout_cell_s2" colspan="2"><span id="delay_readout_s2" class="readout">&nbsp;</span></td>
+							<td id="delay_readout_cell_s3" colspan="2"><span id="delay_readout_s3" class="readout">&nbsp;</span></td>
+							<td id="delay_readout_cell_s4" colspan="2"><span id="delay_readout_s4" class="readout">&nbsp;</span></td>
+							<td id="delay_readout_cell_s5" colspan="2"><span id="delay_readout_s5" class="readout">&nbsp;</span></td>
+						</tr>
+						<tr>
+							<th id="delay_header_s6" colspan="2">S7</th>
+							<th id="delay_header_s7" colspan="2">S8</th>
+							<th id="delay_header_s8" colspan="2">S9</th>
+							<th id="delay_header_s9" colspan="2">S10</th>
+							<th id="delay_header_s10" colspan="2">S11</th>
+							<th id="delay_header_s11" colspan="2">S12</th>
+						</tr>
+						<tr>
+							<td id="delay_slider_s6">
+								<div id="delay_slider_wrapper_s6" class="vert_slider_wrapper">
+									<input name="delay_slider_input_s6" id="delay_slider_input_s6" type="range" value="0"
+										min="0" max="120" step="1" oninput="SliderManager.update_delay_s6()" />
+								</div>
+							</td>
+							<td class="delay_controls" id="delay_controls_s6">
+								<div class="vert"><a title="Increase delay" id="delay_up_s6" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spinup.png" alt="Increase delay"></a></div>
+								<div class="vert"><a title="Decrease delay" id="delay_down_s6" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spindown.png" alt="Decrease delay"></a></div>
+							</td>
+							<td id="delay_slider_s7">
+								<div id="delay_slider_wrapper_s7" class="vert_slider_wrapper">
+									<input name="delay_slider_input_s7" id="delay_slider_input_s7" type="range" value="0"
+										min="0" max="120" step="1" oninput="SliderManager.update_delay_s7()" />
+								</div>
+							</td>
+							<td class="delay_controls" id="delay_controls_s7">
+								<div class="vert"><a title="Increase delay" id="delay_up_s7" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spinup.png" alt="Increase delay"></a></div>
+								<div class="vert"><a title="Decrease delay" id="delay_down_s7" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spindown.png" alt="Decrease delay"></a></div>
+							</td>
+							<td id="delay_slider_s8">
+								<div id="delay_slider_wrapper_s8" class="vert_slider_wrapper">
+									<input name="delay_slider_input_s8" id="delay_slider_input_s8" type="range" value="0"
+										min="0" max="120" step="1" oninput="SliderManager.update_delay_s8()" />
+								</div>
+							</td>
+							<td class="delay_controls" id="delay_controls_s8">
+								<div class="vert"><a title="Increase delay" id="delay_up_s8" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spinup.png" alt="Increase delay"></a></div>
+								<div class="vert"><a title="Decrease delay" id="delay_down_s8" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spindown.png" alt="Decrease delay"></a></div>
+							</td>
+							<td id="delay_slider_s9">
+								<div id="delay_slider_wrapper_s9" class="vert_slider_wrapper">
+									<input name="delay_slider_input_s9" id="delay_slider_input_s9" type="range" value="0"
+										min="0" max="120" step="1" oninput="SliderManager.update_delay_s9()" />
+								</div>
+							</td>
+							<td class="delay_controls" id="delay_controls_s9">
+								<div class="vert"><a title="Increase delay" id="delay_up_s9" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spinup.png" alt="Increase delay"></a></div>
+								<div class="vert"><a title="Decrease delay" id="delay_down_s9" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spindown.png" alt="Decrease delay"></a></div>
+							</td>
+							<td id="delay_slider_s10">
+								<div id="delay_slider_wrapper_s10" class="vert_slider_wrapper">
+									<input name="delay_slider_input_s10" id="delay_slider_input_s10" type="range" value="0"
+										min="0" max="120" step="1" oninput="SliderManager.update_delay_s10()" />
+								</div>
+							</td>
+							<td class="delay_controls" id="delay_controls_s10">
+								<div class="vert"><a title="Increase delay" id="delay_up_s10" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spinup.png" alt="Increase delay"></a></div>
+								<div class="vert"><a title="Decrease delay" id="delay_down_s10" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spindown.png" alt="Decrease delay"></a></div>
+							</td>
+							<td id="delay_slider_s11">
+								<div id="delay_slider_wrapper_s11" class="vert_slider_wrapper">
+									<input name="delay_slider_input_s11" id="delay_slider_input_s11" type="range" value="0"
+										min="0" max="120" step="1" oninput="SliderManager.update_delay_s11()" />
+								</div>
+							</td>
+							<td class="delay_controls" id="delay_controls_s11">
+								<div class="vert"><a title="Increase delay" id="delay_up_s11" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spinup.png" alt="Increase delay"></a></div>
+								<div class="vert"><a title="Decrease delay" id="delay_down_s11" class="button4off" href="javascript:;">
+									<img class="btn4icon" src="images/spindown.png" alt="Decrease delay"></a></div>
+							</td>
+						</tr>
+						<tr>
+							<td id="delay_readout_cell_s6" colspan="2"><span id="delay_readout_s6" class="readout">&nbsp;</span></td>
+							<td id="delay_readout_cell_s7" colspan="2"><span id="delay_readout_s7" class="readout">&nbsp;</span></td>
+							<td id="delay_readout_cell_s8" colspan="2"><span id="delay_readout_s8" class="readout">&nbsp;</span></td>
+							<td id="delay_readout_cell_s9" colspan="2"><span id="delay_readout_s9" class="readout">&nbsp;</span></td>
+							<td id="delay_readout_cell_s10" colspan="2"><span id="delay_readout_s10" class="readout">&nbsp;</span></td>
+							<td id="delay_readout_cell_s11" colspan="2"><span id="delay_readout_s11" class="readout">&nbsp;</span></td>
+						</tr>
+					</table>
+				</fieldset>
+			</div>
+			<div id='footer'>
+				<p>&copy; Copyright 2011-<span id='copyrightYear'></span> <a href='http://axiumcontrol.com' target='_parent'>Audio Engineering Ltd.</a> All rights reserved.</p>
+			</div>
+		</div>
+	</body>
+</html>

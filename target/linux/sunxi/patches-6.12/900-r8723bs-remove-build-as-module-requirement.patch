@@ -1,0 +1,52 @@
+--- linux-6.12.74.orig/drivers/staging/rtl8723bs/Kconfig
++++ linux-6.12.74/drivers/staging/rtl8723bs/Kconfig
+@@ -2,7 +2,6 @@
+ config RTL8723BS
+ 	tristate "Realtek RTL8723BS SDIO Wireless LAN NIC driver"
+ 	depends on WLAN && MMC && CFG80211
+-	depends on m
+ 	select CRYPTO
+ 	select CRYPTO_LIB_AES
+ 	select CRYPTO_LIB_ARC4
+--- linux-6.12.74.orig/drivers/firmware/psci/Makefile
++++ linux-6.12.74/drivers/firmware/psci/Makefile
+@@ -1,4 +1,4 @@
+ # SPDX-License-Identifier: GPL-2.0
+ #
+-obj-$(CONFIG_ARM_PSCI_FW)	+= psci.o
++obj-y	+= psci.o
+ obj-$(CONFIG_ARM_PSCI_CHECKER)	+= psci_checker.o
+--- linux-6.12.74.orig/drivers/firmware/smccc/Makefile
++++ linux-6.12.74/drivers/firmware/smccc/Makefile
+@@ -1,4 +1,4 @@
+ # SPDX-License-Identifier: GPL-2.0
+ #
+-obj-$(CONFIG_HAVE_ARM_SMCCC_DISCOVERY)	+= smccc.o kvm_guest.o
++obj-y	+= smccc.o kvm_guest.o
+ obj-$(CONFIG_ARM_SMCCC_SOC_ID)	+= soc_id.o
+--- linux-6.12.74.orig/include/linux/arm-smccc.h
++++ linux-6.12.74/include/linux/arm-smccc.h
+@@ -9,6 +9,12 @@
+ #include <linux/init.h>
+ #include <uapi/linux/const.h>
+ 
++//Hack to workaround bizarre auto conf issue where certain definitions are being omitted.
++#define CONFIG_ARM_PSCI_FW 1
++#define CONFIG_HAVE_ARM_SMCCC 1
++#define CONFIG_HAVE_ARM_SMCCC_DISCOVERY 1
++//
++
+ /*
+  * This file provides common defines for ARM SMC Calling Convention as
+  * specified in
+--- linux-6.12.74.orig/arch/arm/kernel/Makefile
++++ linux-6.12.74/arch/arm/kernel/Makefile
+@@ -99,7 +99,7 @@ ifeq ($(CONFIG_ARM_PSCI),y)
+ obj-$(CONFIG_SMP)		+= psci_smp.o
+ endif
+ 
+-obj-$(CONFIG_HAVE_ARM_SMCCC)	+= smccc-call.o
++obj-y	+= smccc-call.o
+ 
+ obj-$(CONFIG_GENERIC_CPU_VULNERABILITIES) += spectre.o
+ 

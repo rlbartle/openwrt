@@ -34,7 +34,7 @@ HOST_CONFIGURE_ARGS+= \
 	--without-crypto \
 	--without-xattr \
 	--without-zstd \
-	--without-lzo \
+	--with-lzo \
 	--with-lzma
 
 HOST_MAKE_FLAGS += \
